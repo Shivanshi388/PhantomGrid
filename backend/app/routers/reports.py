@@ -1,15 +1,84 @@
-from fastapi import APIRouter, Depends, Query
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.services.report_service import generate_report
+from app.schemas.report import ReportRequest, ReportResponse
+from app.schemas.statistics import ReportStatistics
+from app.services.report_service import (
+    create_security_report,
+    get_all_reports,
+    get_report_by_id,
+    get_report_statistics
+)
 
-router = APIRouter(prefix="/api/reports", tags=["Security Reports"])
+router = APIRouter(prefix="/reports", tags=["AI Security Reports"])
 
 
-@router.get("/summary")
-def get_security_report(
-    days: int = Query(default=7, ge=1, le=365),
-    db: Session = Depends(get_db),
+@router.post(
+    "/generate",
+    response_model=ReportResponse,
+    summary="Generate and save an AI-powered security report"
+)
+async def generate_security_report(
+    request: ReportRequest,
+    db: Session = Depends(get_db)
 ):
-    return generate_report(db, days)
+    try:
+        return await create_security_report(request, db)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate and save security report."
+        ) from exc
+
+
+@router.get(
+    "",
+    response_model=list[ReportResponse],
+    summary="Retrieve filtered and paginated security reports"
+)
+def list_security_reports(
+    threat_level: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"] | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    return get_all_reports(
+        db=db,
+        threat_level=threat_level,
+        skip=skip,
+        limit=limit
+    )
+
+
+@router.get(
+    "/statistics",
+    response_model=ReportStatistics,
+    summary="Retrieve security report dashboard statistics"
+)
+def report_statistics(db: Session = Depends(get_db)):
+    return get_report_statistics(db)
+
+
+@router.get(
+    "/{report_id}",
+    response_model=ReportResponse,
+    summary="Retrieve a security report by ID"
+)
+def retrieve_security_report(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+    report = get_report_by_id(report_id, db)
+
+    if report is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Security report with ID {report_id} not found."
+        )
+
+    return report

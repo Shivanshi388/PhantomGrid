@@ -1,105 +1,154 @@
-from datetime import datetime, timedelta, timezone
-
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.ai.fallback_report import generate_fallback_insights
-from app.models.security_event import SecurityEvent
-from app.models.threat import Threat
+from app.ai.report_generator import generate_report
+from app.models.report import SecurityReport
+from app.schemas.report import ReportRequest, ReportResponse
 
 
-def generate_report(db: Session, days: int = 7):
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+async def create_security_report(
+    request: ReportRequest,
+    db: Session
+) -> ReportResponse:
+    """Generate a security report and persist it in the database."""
 
-    threats = db.query(Threat).filter(
-        Threat.detected_at >= cutoff
+    events = [event.model_dump() for event in request.events]
+    report = await generate_report(events)
+
+    source = report.pop("_source", "ollama")
+
+    db_report = SecurityReport(**report, source=source)
+
+    try:
+        db.add(db_report)
+        db.commit()
+        db.refresh(db_report)
+    except Exception:
+        db.rollback()
+        raise
+
+    return ReportResponse(
+        id=db_report.id,
+        threat_level=db_report.threat_level,
+        attack_type=db_report.attack_type,
+        observed_behaviour=db_report.observed_behaviour,
+        potential_attacker_objective=db_report.potential_attacker_objective,
+        recommended_defensive_actions=db_report.recommended_defensive_actions,
+        confidence=db_report.confidence,
+        evidence_summary=db_report.evidence_summary,
+        source=db_report.source,
+        created_at=db_report.created_at
     )
 
-    events = db.query(SecurityEvent).filter(
-        SecurityEvent.created_at >= cutoff
-    )
 
-    total_threats = threats.count()
-    total_events = events.count()
+def get_all_reports(
+    db: Session,
+    threat_level: str | None = None,
+    skip: int = 0,
+    limit: int = 50
+) -> list[ReportResponse]:
+    """Retrieve reports with optional threat filtering and pagination."""
 
-    severity_rows = (
-        db.query(Threat.severity, func.count(Threat.id))
-        .filter(Threat.detected_at >= cutoff)
-        .group_by(Threat.severity)
+    query = db.query(SecurityReport)
+
+    if threat_level is not None:
+        query = query.filter(
+            SecurityReport.threat_level == threat_level.upper()
+        )
+
+    reports = (
+        query
+        .order_by(SecurityReport.created_at.desc())
+        .offset(skip)
+        .limit(limit)
         .all()
     )
 
-    severity_breakdown = {
-        severity: count for severity, count in severity_rows
+    return [
+        ReportResponse(
+            id=report.id,
+            threat_level=report.threat_level,
+            attack_type=report.attack_type,
+            observed_behaviour=report.observed_behaviour,
+            potential_attacker_objective=report.potential_attacker_objective,
+            recommended_defensive_actions=report.recommended_defensive_actions,
+            confidence=report.confidence,
+            evidence_summary=report.evidence_summary,
+            source=report.source,
+            created_at=report.created_at
+        )
+        for report in reports
+    ]
+
+
+def get_report_by_id(
+    report_id: int,
+    db: Session
+) -> ReportResponse | None:
+    """Retrieve a specific security report by its database ID."""
+
+    report = (
+        db.query(SecurityReport)
+        .filter(SecurityReport.id == report_id)
+        .first()
+    )
+
+    if report is None:
+        return None
+
+    return ReportResponse(
+        id=report.id,
+        threat_level=report.threat_level,
+        attack_type=report.attack_type,
+        observed_behaviour=report.observed_behaviour,
+        potential_attacker_objective=report.potential_attacker_objective,
+        recommended_defensive_actions=report.recommended_defensive_actions,
+        confidence=report.confidence,
+        evidence_summary=report.evidence_summary,
+        source=report.source,
+        created_at=report.created_at
+    )
+
+def get_report_statistics(db: Session) -> dict:
+    """Calculate dashboard statistics from saved security reports."""
+
+    total_reports = db.query(SecurityReport).count()
+
+    threat_distribution = {
+        "LOW": 0,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
     }
 
-    type_rows = (
-        db.query(Threat.threat_type, func.count(Threat.id))
-        .filter(Threat.detected_at >= cutoff)
-        .group_by(Threat.threat_type)
-        .order_by(func.count(Threat.id).desc())
-        .limit(5)
+    threat_counts = (
+        db.query(
+            SecurityReport.threat_level,
+            func.count(SecurityReport.id)
+        )
+        .group_by(SecurityReport.threat_level)
         .all()
     )
 
-    top_threat_types = [
-        {"threat_type": name, "count": count}
-        for name, count in type_rows
-    ]
+    for threat_level, count in threat_counts:
+        if threat_level in threat_distribution:
+            threat_distribution[threat_level] = count
 
-    ip_rows = (
-        db.query(Threat.source_ip, func.count(Threat.id))
-        .filter(Threat.detected_at >= cutoff)
-        .group_by(Threat.source_ip)
-        .order_by(func.count(Threat.id).desc())
-        .limit(5)
-        .all()
+    ai_generated = (
+        db.query(SecurityReport)
+        .filter(SecurityReport.source == "ollama")
+        .count()
     )
 
-    top_source_ips = [
-        {"source_ip": ip, "count": count}
-        for ip, count in ip_rows
-    ]
-
-    recent_events = (
-        events.order_by(SecurityEvent.created_at.desc())
-        .limit(10)
-        .all()
-    )
-
-    insights = generate_fallback_insights(
-        total_threats,
-        severity_breakdown,
-        [(item["threat_type"], item["count"]) for item in top_threat_types],
+    fallback_generated = (
+        db.query(SecurityReport)
+        .filter(SecurityReport.source == "fallback")
+        .count()
     )
 
     return {
-        "success": True,
-        "report_type": "security_summary",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "period_days": days,
-        "summary": {
-            "total_threats": total_threats,
-            "total_security_events": total_events,
-            "severity_breakdown": severity_breakdown,
-            "top_threat_types": top_threat_types,
-            "top_source_ips": top_source_ips,
-        },
-        "recent_events": [
-            {
-                "id": event.id,
-                "source_ip": event.source_ip,
-                "event_type": event.event_type,
-                "path": event.path,
-                "method": event.method,
-                "description": event.description,
-                "created_at": (
-                    event.created_at.isoformat()
-                    if event.created_at else None
-                ),
-            }
-            for event in recent_events
-        ],
-        "insights": insights,
-        "generated_by": "rule_based_fallback",
+        "total_reports": total_reports,
+        "threat_distribution": threat_distribution,
+        "ai_generated": ai_generated,
+        "fallback_generated": fallback_generated
     }
