@@ -1,10 +1,10 @@
-﻿from sqlalchemy import create_engine
+from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 
 
-DATABASE_URL = settings.database_url
+DATABASE_URL = settings.DATABASE_URL
 
 engine_kwargs = {}
 
@@ -17,7 +17,6 @@ engine = create_engine(
     DATABASE_URL,
     **engine_kwargs
 )
-
 
 SessionLocal = sessionmaker(
     autocommit=False,
@@ -33,7 +32,6 @@ class Base(DeclarativeBase):
 def get_db():
     """Provide a database session and close it after use."""
     db = SessionLocal()
-
     try:
         yield db
     finally:

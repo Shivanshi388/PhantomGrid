@@ -1,4 +1,4 @@
-﻿from app.ai.prompts import build_report_prompt
+from app.ai.prompts import build_report_prompt
 from app.ai.fallback_report import generate_fallback_report
 
 

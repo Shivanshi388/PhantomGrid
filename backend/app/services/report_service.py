@@ -1,4 +1,4 @@
-﻿from sqlalchemy import func
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.ai.report_generator import generate_report

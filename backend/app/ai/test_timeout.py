@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 from unittest.mock import patch
 
 from app.ai.ollama_client import ollama_client

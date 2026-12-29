@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import json
 
 from app.ai.report_generator import generate_report

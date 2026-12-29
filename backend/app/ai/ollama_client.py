@@ -1,4 +1,4 @@
-﻿import httpx
+import httpx
 import json
 from typing import Any
 

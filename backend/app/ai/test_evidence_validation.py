@@ -1,4 +1,4 @@
-﻿from app.ai.report_generator import validate_report_evidence
+from app.ai.report_generator import validate_report_evidence
 
 BASE_REPORT = {
     "threat_level": "MEDIUM",

@@ -1,4 +1,4 @@
-﻿from app.ai.fallback_report import generate_fallback_report
+from app.ai.fallback_report import generate_fallback_report
 
 
 SCENARIOS = [

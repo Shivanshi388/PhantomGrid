@@ -1,4 +1,4 @@
-﻿import re
+import re
 
 
 def generate_fallback_report(events: list) -> dict:

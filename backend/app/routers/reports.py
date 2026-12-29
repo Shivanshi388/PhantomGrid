@@ -1,4 +1,4 @@
-﻿from typing import Literal
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session

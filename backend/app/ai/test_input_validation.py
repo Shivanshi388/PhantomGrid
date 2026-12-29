@@ -1,4 +1,4 @@
-﻿from app.ai.report_generator import validate_events
+from app.ai.report_generator import validate_events
 
 
 TEST_CASES = [
