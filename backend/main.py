@@ -1,14 +1,25 @@
-<<<<<<< HEAD
+import logging
 import ipaddress
+from contextlib import asynccontextmanager
 from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 
 from app.core.config import settings
+from app.services.request_detection_service import inspect_request
+from app.services.detection_service import record_security_event
+from app.schemas.threat import SecurityEventCreate, SecurityEventResponse, ThreatResponse
+from app.core.websocket_manager import broadcast_alert
 from app.core.database import Base, engine, SessionLocal
 from app.models.ip_block import IPBlock
+from app.models.report import SecurityReport
 import app.models
+
+logger = logging.getLogger(__name__)
+
 from app.routers.detection import router as detection_router
 from app.routers.decoy import router as decoy_router
 from app.routers.dashboard import router as dashboard_router
@@ -16,12 +27,27 @@ from app.routers.blocking import router as blocking_router
 from app.routers.reports import router as reports_router
 from app.routers.websocket import router as websocket_router
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+
+    print("PhantomGrid database initialized successfully.")
+
+    yield
+
+    print("PhantomGrid application shutting down.")
+
+
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
-    description="Cybersecurity deception and threat detection platform",
+    description="AI-powered cybersecurity deception and threat intelligence platform.",
+    lifespan=lifespan
 )
-
 
 
 @app.middleware("http")
@@ -32,7 +58,11 @@ async def enforce_ip_blocks(request: Request, call_next):
     path = request.url.path
 
     allowed_paths = (
-        path in {"/", "/health", "/api/decoy/access", "/api/decoy/activity", "/api/blocking"}
+        path in {
+            "/", "/health", "/health/ready",
+            "/api/decoy/access", "/api/decoy/activity",
+            "/api/blocking"
+        }
         or path.startswith("/api/blocking/")
         or path == "/decoy-site"
         or path.startswith("/decoy-site/")
@@ -82,7 +112,56 @@ async def enforce_ip_blocks(request: Request, call_next):
     return await call_next(request)
 
 
-Base.metadata.create_all(bind=engine)
+
+@app.middleware("http")
+async def detect_suspicious_requests(request: Request, call_next):
+    path = request.url.path
+
+    ignored_prefixes = (
+        "/api/",
+        "/ws",
+        "/decoy-site",
+    )
+
+    ignored_paths = {"/", "/health", "/health/ready"}
+
+    detection = None
+    if path not in ignored_paths and not path.startswith(ignored_prefixes):
+        detection = inspect_request(path, request.url.query)
+
+    if detection:
+        client = request.client
+        if client is not None:
+            db = SessionLocal()
+            try:
+                data = SecurityEventCreate(
+                    source_ip=client.host,
+                    event_type=detection["event_type"],
+                    path=path,
+                    method=request.method,
+                    description=detection["description"],
+                    event_data={
+                        "matched_rule": detection["matched_rule"],
+                    },
+                )
+                event, threat = record_security_event(db, data)
+
+                if threat:
+                    await broadcast_alert({
+                        "type": "THREAT_DETECTED",
+                        "event": SecurityEventResponse.model_validate(
+                            event
+                        ).model_dump(mode="json"),
+                        "threat": ThreatResponse.model_validate(
+                            threat
+                        ).model_dump(mode="json"),
+                    })
+            except Exception:
+                logger.exception("Automatic request detection failed")
+            finally:
+                db.close()
+
+    return await call_next(request)
 
 app.include_router(detection_router)
 app.include_router(decoy_router)
@@ -107,66 +186,9 @@ def health_check():
         "application": settings.APP_NAME,
     }
 
-FAKE_SITE_DIR = Path(__file__).resolve().parent / "fake_site"
 
-app.mount(
-    "/decoy-site",
-    StaticFiles(directory=str(FAKE_SITE_DIR), html=True),
-    name="decoy-site",
-)
-=======
-from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
-from sqlalchemy import text
-
-from app.core.database import Base, engine
-from app.models.report import SecurityReport
-from app.routers.reports import router as reports_router
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Register models and create missing database tables.
-    Base.metadata.create_all(bind=engine)
-
-    # Verify that the database is accessible.
-    with engine.connect() as connection:
-        connection.execute(text("SELECT 1"))
-
-    print("PhantomGrid database initialized successfully.")
-
-    yield
-
-    print("PhantomGrid application shutting down.")
-
-
-app = FastAPI(
-    title="PhantomGrid API",
-    description="AI-powered cybersecurity deception and threat intelligence platform.",
-    version="1.0.0",
-    lifespan=lifespan
-)
-
-
-@app.get("/", tags=["Health"])
-async def root():
-    return {
-        "status": "online",
-        "application": "PhantomGrid",
-        "version": "1.0.0"
-    }
-
-
-@app.get("/health", tags=["Health"])
-async def health_check():
-    return {
-        "status": "healthy"
-    }
-
-
-@app.get("/health/ready", tags=["Health"])
-async def readiness_check():
+@app.get("/health/ready")
+def readiness_check():
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
 
@@ -176,5 +198,10 @@ async def readiness_check():
     }
 
 
-app.include_router(reports_router)
->>>>>>> upstream/main
+FAKE_SITE_DIR = Path(__file__).resolve().parent / "fake_site"
+
+app.mount(
+    "/decoy-site",
+    StaticFiles(directory=str(FAKE_SITE_DIR), html=True),
+    name="decoy-site",
+)

@@ -1,5 +1,8 @@
-<<<<<<< HEAD
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -10,39 +13,30 @@ class Settings(BaseSettings):
     ADMIN_API_KEY: str | None = None
     IP_BLOCK_ENFORCEMENT_ENABLED: bool = False
 
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "qwen3.5:4b"
+    OLLAMA_TIMEOUT: float = 90.0
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"
     )
-=======
-import os
-from pathlib import Path
 
+    @property
+    def database_url(self):
+        return self.DATABASE_URL
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+    @property
+    def ollama_base_url(self):
+        return self.OLLAMA_BASE_URL
 
+    @property
+    def ollama_model(self):
+        return self.OLLAMA_MODEL
 
-class Settings:
-    def __init__(self):
-        self.database_url = os.getenv(
-            "DATABASE_URL",
-            f"sqlite:///{(BASE_DIR / 'phantomgrid.db').as_posix()}"
-        )
-
-        self.ollama_base_url = os.getenv(
-            "OLLAMA_BASE_URL",
-            "http://localhost:11434"
-        )
-
-        self.ollama_model = os.getenv(
-            "OLLAMA_MODEL",
-            "qwen3.5:4b"
-        )
-
-        self.ollama_timeout = float(
-            os.getenv("OLLAMA_TIMEOUT", "90")
-        )
->>>>>>> upstream/main
+    @property
+    def ollama_timeout(self):
+        return self.OLLAMA_TIMEOUT
 
 
 settings = Settings()
