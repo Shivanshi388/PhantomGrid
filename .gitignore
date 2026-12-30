@@ -10,44 +10,24 @@ venv/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
-# Database
-﻿# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.venv/
-venv/
-
-# Local databases
+# Databases
 *.db
 *.sqlite
 *.sqlite3
 
-# Frontend
-node_modules/
-dist/
-
-# IDE
-.vscode/
-.DS_Store
-# Environment and secrets
-.env
-.env.*
-!.env.example
-
-# Generated API documentation
-openapi_output.json
-
-# Frontend
+# Frontend dependencies and builds
 node_modules/
 dist/
 build/
 
-# Editors and operating systems
+# IDE
 .vscode/
 .idea/
+
+# OS files
 .DS_Store
 Thumbs.db
 
