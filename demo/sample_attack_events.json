@@ -1,0 +1,50 @@
+[
+  {
+    "source_ip": "192.0.2.10",
+    "event_type": "HONEYPOT_ACCESS",
+    "path": "/admin",
+    "method": "GET",
+    "description": "Synthetic honeypot access event",
+    "event_data": {"scenario": "honeypot_demo", "source": "simulated"}
+  },
+  {
+    "source_ip": "192.0.2.10",
+    "event_type": "SUSPICIOUS_LOGIN",
+    "path": "/login",
+    "method": "POST",
+    "description": "Synthetic suspicious login event",
+    "event_data": {"scenario": "repeated_activity_demo", "source": "simulated"}
+  },
+  {
+    "source_ip": "192.0.2.10",
+    "event_type": "BRUTE_FORCE",
+    "path": "/login",
+    "method": "POST",
+    "description": "Synthetic repeated authentication attempt event",
+    "event_data": {"scenario": "repeated_activity_demo", "source": "simulated"}
+  },
+  {
+    "source_ip": "192.0.2.10",
+    "event_type": "UNAUTHORIZED_ACCESS",
+    "path": "/restricted",
+    "method": "GET",
+    "description": "Synthetic unauthorized access event",
+    "event_data": {"scenario": "repeated_activity_demo", "source": "simulated"}
+  },
+  {
+    "source_ip": "192.0.2.10",
+    "event_type": "SQL_INJECTION_ATTEMPT",
+    "path": "/search",
+    "method": "POST",
+    "description": "Synthetic SQL injection detection label",
+    "event_data": {"scenario": "repeated_activity_demo", "source": "simulated"}
+  },
+  {
+    "source_ip": "192.0.2.20",
+    "event_type": "DECOY_KEY_ACCESS",
+    "path": "/api/decoy/access",
+    "method": "POST",
+    "description": "Synthetic critical decoy key access event",
+    "event_data": {"scenario": "critical_alert_demo", "source": "simulated"}
+  }
+]
