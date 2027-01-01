@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, LockKeyhole, Radar, Shield, ShieldAlert, Waves } from 'lucide-react'
+import { ArrowRight, Fingerprint, LockKeyhole, Radar, Shield, ShieldAlert, Waves } from 'lucide-react'
 import Navbar from './components/Navbar.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import AlertBanner from './components/AlertBanner.jsx'
+import SpatialRouteShell from './components/SpatialRouteShell.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import LiveMonitoring from './pages/LiveMonitoring.jsx'
 import SecurityReports from './pages/SecurityReports.jsx'
@@ -28,7 +29,7 @@ const PERMISSIONS = {
 	Auditor: ['/records', '/statistics', '/settings', '/audit'],
 }
 const EMPTY_SIMULATION = { paused: false, speed: 1, trails: true, running: true, killed: false, events: [] }
-const DEFAULT_PREFERENCES = { liveAlerts: true, actionToasts: true, syncWaveWithTelemetry: true, defaultStatsWindow: '24 HOURS' }
+const DEFAULT_PREFERENCES = { liveAlerts: true, actionToasts: true, syncWaveWithTelemetry: true, reduceMotion: false, defaultStatsWindow: '24 HOURS' }
 
 function loadSavedState() {
 	try {
@@ -72,7 +73,8 @@ function loadSavedState() {
 export default function App() {
 	const [saved, setSaved] = useState(loadSavedState)
 	const [notice, setNotice] = useState(null)
-	const reducedMotion = useReducedMotionPreference()
+	const systemReducedMotion = useReducedMotionPreference()
+	const reducedMotion = systemReducedMotion || saved.preferences.reduceMotion
 	const telemetryPaused = saved.simulation.paused || !saved.simulation.running || saved.simulation.killed
 	const wavePaused = saved.preferences.syncWaveWithTelemetry && telemetryPaused
 	const update = useCallback((patch) => setSaved((current) => ({ ...current, ...patch })), [])
@@ -98,8 +100,54 @@ export default function App() {
 	useEffect(() => {
 		const root = document.documentElement
 		root.classList.toggle('grid-motion-paused', reducedMotion || wavePaused)
-		return () => root.classList.remove('grid-motion-paused')
+		root.classList.toggle('reduced-motion-enabled', reducedMotion)
+		return () => {
+			root.classList.remove('grid-motion-paused')
+			root.classList.remove('reduced-motion-enabled')
+		}
 	}, [reducedMotion, wavePaused])
+
+	useEffect(() => {
+		const root = document.documentElement
+		const coarsePointer = window.matchMedia('(pointer: coarse)').matches
+		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+		let frame = 0
+		let nextX = 50
+		let nextY = 50
+
+		const applyCursor = () => {
+			frame = 0
+			root.style.setProperty('--cursor-x', `${nextX.toFixed(2)}px`)
+			root.style.setProperty('--cursor-y', `${nextY.toFixed(2)}px`)
+		}
+		const onPointerMove = (event) => {
+			if (coarsePointer || reducedMotion || reducedMotionQuery.matches) return
+			nextX = Math.max(0, Math.min(window.innerWidth, event.clientX))
+			nextY = Math.max(0, Math.min(window.innerHeight, event.clientY))
+			if (!frame) frame = window.requestAnimationFrame(applyCursor)
+		}
+		const onMotionChange = () => {
+			if (reducedMotion || reducedMotionQuery.matches) {
+				root.style.setProperty('--cursor-x', '50%')
+				root.style.setProperty('--cursor-y', '50%')
+				root.dataset.motionMode = 'reduced'
+			} else {
+				root.dataset.motionMode = coarsePointer ? 'touch' : 'pointer'
+			}
+		}
+
+		onMotionChange()
+		window.addEventListener('pointermove', onPointerMove, { passive: true })
+		reducedMotionQuery.addEventListener?.('change', onMotionChange)
+		return () => {
+			window.removeEventListener('pointermove', onPointerMove)
+			reducedMotionQuery.removeEventListener?.('change', onMotionChange)
+			if (frame) window.cancelAnimationFrame(frame)
+			root.style.removeProperty('--cursor-x')
+			root.style.removeProperty('--cursor-y')
+			delete root.dataset.motionMode
+		}
+	}, [reducedMotion])
 
 	const signIn = ({ email, role: requestedRole }) => {
 		const role = ROLE_NAMES.includes(requestedRole) ? requestedRole : 'none'
@@ -130,38 +178,132 @@ export default function App() {
 	return (
 		<BrowserRouter>
 			<WireframeTerrain paused={wavePaused} reducedMotion={reducedMotion} speed={saved.simulation.speed} />
+			<div className="earth-grid-layer" aria-hidden="true" />
+			<div className="earth-cursor-light" aria-hidden="true" />
 			<div className="terrain-horizon" aria-hidden="true" />
 			<WaveMeshStatus paused={wavePaused} reducedMotion={reducedMotion} />
-			<Routes>
-				<Route path="/signin" element={!session ? <SignInGateway onSignIn={signIn} onRejectedAttempt={rejectedSignIn} /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : <Navigate to={ROLE_HOME[session.role] || '/overview'} replace />} />
-				<Route path="/pending-access" element={session?.role === 'none' ? <PendingAccess session={session} onSwitchAccount={switchAccount} onSignOut={signOut} /> : session ? <Navigate to={ROLE_HOME[session.role] || '/overview'} replace /> : <PublicOverview />} />
-				<Route path="*" element={!session ? <PublicOverview /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : (
-					<Workspace
-						session={session}
-						activeView={saved.activeView}
-						simulation={saved.simulation}
-						preferences={saved.preferences}
-						updatePreferences={updatePreferences}
-						reducedMotion={reducedMotion}
-						motionPaused={wavePaused || reducedMotion}
-						auditEntries={saved.auditEntries}
-						notice={notice}
-						setNotice={setToast}
-						update={update}
-						updateSimulation={updateSimulation}
-						recordAudit={recordAudit}
-						onSignOut={signOut}
-						onSwitchAccount={switchAccount}
-					/>
-				)} />
-			</Routes>
+			<SpatialRouteShell>
+				<Routes>
+					<Route path="/signin" element={!session ? <SignInGateway onSignIn={signIn} onRejectedAttempt={rejectedSignIn} /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : <Navigate to={ROLE_HOME[session.role] || '/overview'} replace />} />
+					<Route path="/pending-access" element={session?.role === 'none' ? <PendingAccess session={session} onSwitchAccount={switchAccount} onSignOut={signOut} /> : session ? <Navigate to={ROLE_HOME[session.role] || '/overview'} replace /> : <PublicOverview />} />
+					<Route path="*" element={!session ? <PublicOverview /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : (
+						<Workspace
+							session={session}
+							activeView={saved.activeView}
+							simulation={saved.simulation}
+							preferences={saved.preferences}
+							updatePreferences={updatePreferences}
+							reducedMotion={reducedMotion}
+							motionPaused={wavePaused || reducedMotion}
+							auditEntries={saved.auditEntries}
+							notice={notice}
+							setNotice={setToast}
+							update={update}
+							updateSimulation={updateSimulation}
+							recordAudit={recordAudit}
+							onSignOut={signOut}
+							onSwitchAccount={switchAccount}
+						/>
+					)} />
+				</Routes>
+			</SpatialRouteShell>
 		</BrowserRouter>
 	)
 }
 
 function PublicOverview() {
+	const location = useLocation()
+	const pageRef = useRef(null)
+
+	useEffect(() => {
+		if (location.pathname !== '/') return undefined
+		const page = pageRef.current
+		if (!page) return undefined
+
+		let frame = 0
+		let dragging = false
+		let pointerStartY = 0
+		let dragDepth = 0
+		let scrollDepth = 0
+
+		const applyDepth = () => {
+			frame = 0
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				page.style.setProperty('--home-scale', '1')
+				page.style.setProperty('--home-translate-y', '0px')
+				document.documentElement.style.setProperty('--grid-tx', '0px')
+				document.documentElement.style.setProperty('--grid-ty', '0px')
+				document.documentElement.style.setProperty('--grid-scale', '1')
+				return
+			}
+			const combined = Math.max(-32, Math.min(32, scrollDepth + dragDepth))
+			const scale = Math.max(1, Math.min(1.025, 1 + combined / 1800))
+			const translateY = Math.max(-12, Math.min(12, combined * -0.12))
+			page.style.setProperty('--home-scale', scale.toFixed(4))
+			page.style.setProperty('--home-translate-y', `${translateY.toFixed(2)}px`)
+			document.documentElement.style.setProperty('--grid-tx', `${(combined * 0.18).toFixed(2)}px`)
+			document.documentElement.style.setProperty('--grid-ty', `${(combined * -0.14).toFixed(2)}px`)
+			document.documentElement.style.setProperty('--grid-scale', (1 + combined * 0.00018).toFixed(4))
+		}
+		const schedule = () => {
+			if (!frame) frame = window.requestAnimationFrame(applyDepth)
+		}
+		const onScroll = () => {
+			scrollDepth = Math.max(-24, Math.min(24, page.scrollTop * 0.08))
+			schedule()
+		}
+		const onPointerDown = (event) => {
+			if (event.pointerType === 'mouse' && event.button !== 0) return
+			dragging = true
+			pointerStartY = event.clientY
+		}
+		const onPointerMove = (event) => {
+			if (!dragging) return
+			dragDepth = Math.max(-28, Math.min(28, (pointerStartY - event.clientY) * 0.08))
+			schedule()
+		}
+		const onPointerEnd = () => {
+			dragging = false
+			dragDepth = 0
+			schedule()
+		}
+		let touchStartY = 0
+		const onTouchStart = (event) => {
+			touchStartY = event.touches[0]?.clientY || 0
+		}
+		const onTouchMove = (event) => {
+			const touchY = event.touches[0]?.clientY
+			if (typeof touchY !== 'number') return
+			dragDepth = Math.max(-28, Math.min(28, (touchStartY - touchY) * 0.08))
+			schedule()
+		}
+
+		page.addEventListener('scroll', onScroll, { passive: true })
+		window.addEventListener('pointerdown', onPointerDown, { passive: true })
+		window.addEventListener('pointermove', onPointerMove, { passive: true })
+		window.addEventListener('pointerup', onPointerEnd, { passive: true })
+		window.addEventListener('pointercancel', onPointerEnd, { passive: true })
+		page.addEventListener('touchstart', onTouchStart, { passive: true })
+		page.addEventListener('touchmove', onTouchMove, { passive: true })
+
+		onScroll()
+		return () => {
+			page.removeEventListener('scroll', onScroll)
+			window.removeEventListener('pointerdown', onPointerDown)
+			window.removeEventListener('pointermove', onPointerMove)
+			window.removeEventListener('pointerup', onPointerEnd)
+			window.removeEventListener('pointercancel', onPointerEnd)
+			page.removeEventListener('touchstart', onTouchStart)
+			page.removeEventListener('touchmove', onTouchMove)
+			if (frame) window.cancelAnimationFrame(frame)
+			document.documentElement.style.setProperty('--grid-tx', '0px')
+			document.documentElement.style.setProperty('--grid-ty', '0px')
+			document.documentElement.style.setProperty('--grid-scale', '1')
+		}
+	}, [location.pathname])
+
 	return (
-		<main className="public-page" id="overview">
+		<main ref={pageRef} className="public-page" id="overview">
 			<header className="public-nav">
 				<Link className="wordmark" to="/" aria-label="Phantom Grid overview"><span className="brand-mark"><Waves size={15} /></span> PHANTOM GRID</Link>
 				<span className="version-label">v4 · LIVE</span>
@@ -171,11 +313,37 @@ function PublicOverview() {
 				<Link className="nav-signin" to="/signin">Sign in <ArrowRight size={13} /></Link>
 			</header>
 			<section className="hero-section">
-				<div className="hero-kicker"><span className="live-dot" /> AUTONOMOUS DECOY DEFENCE</div>
-				<h1>Trap the signal.<br />Protect the core.</h1>
-				<p className="hero-copy">Suspicious messages and bot probes are quietly moved into a safe copy, stalled for clues, tagged, and frozen in one click.</p>
-				<Link className="button button-primary hero-cta" to="/signin"><span className="desktop-cta">sign in</span><span className="mobile-cta">Launch Phantom Grid</span><ArrowRight size={16} /></Link>
-				<div className="hero-footnote"><span><Radar size={14} /> SIX-STAGE SAFETY LOOP</span><span><Shield size={14} /> SAMPLE DATA ONLY</span></div>
+				<div className="hero-copy-column">
+					<div className="hero-kicker"><span className="live-dot" /> AUTONOMOUS DECOY DEFENCE</div>
+					<h1>Trap the signal.<br />Protect the core</h1>
+					<p className="hero-copy">Suspicious messages and bot probes are quietly moved into a safe copy, stalled for clues, tagged, and frozen in one click.</p>
+					<Link className="button button-primary hero-cta" to="/signin"><span className="desktop-cta">Enter the console</span><span className="mobile-cta">Launch Phantom Grid</span><ArrowRight size={16} /></Link>
+					<div className="hero-footnote"><span><Radar size={14} /> SIX-STAGE SAFETY LOOP</span><span><Shield size={14} /> SAMPLE DATA ONLY</span></div>
+				</div>
+				<div className="hero-system" aria-label="PhantomGrid containment overview">
+					<div className="hero-system-top">
+						<div><span>YOUR REAL SYSTEM</span><strong>Suspicious input isolated</strong></div>
+						<span className="hero-system-status"><i /> MONITORING</span>
+					</div>
+					<div className="hero-system-flow">
+						<div className="hero-room-card">
+							<span className="room-icon"><Waves size={19} /></span>
+							<strong>Decoy room R-204</strong>
+							<small>Session copy · no real records</small>
+						</div>
+						<div className="hero-flow-line"><span /><small>12s ago</small></div>
+						<div className="hero-clue-card">
+							<span className="clue-orbit"><Fingerprint size={18} /></span>
+							<strong>Canary tag</strong>
+							<small>PG-7A91</small>
+						</div>
+					</div>
+					<div className="hero-system-bottom">
+						<div><span>ROOM</span><strong>R-204</strong></div>
+						<div><span>STATE</span><strong>Isolated</strong></div>
+						<div><span>CLUES</span><strong>Linked</strong></div>
+					</div>
+				</div>
 			</section>
 			<section className="public-process" id="safety">
 				<div className="section-heading"><span className="eyebrow">THE SAFETY LOOP</span><h2>Containment by design.</h2></div>
@@ -208,18 +376,13 @@ function SignInGateway({ onSignIn, onRejectedAttempt }) {
 		onSignIn({ email: email.trim(), role })
 		navigate(role === 'none' ? '/pending-access' : ROLE_HOME[role])
 	}
-	const quickSignIn = (selectedRole) => {
-		onSignIn({ email: `demo-${selectedRole.toLowerCase()}@phantomgrid.local`, role: selectedRole })
-		navigate(ROLE_HOME[selectedRole])
-	}
-
 	return (
 		<main className="signin-page">
 			<div className="signin-story">
 				<Link className="wordmark" to="/"><span className="brand-mark"><Waves size={15} /></span> PHANTOM GRID</Link>
 				<div className="signin-story-copy">
 					<div className="hero-kicker"><span className="live-dot" /> CLIENT-SIDE DEMO · SECURE SIGN IN</div>
-					<h1>Sign in to the grid.</h1>
+					<h1>Sign in to the grid</h1>
 					<p>One console, three access levels. Choose the role you need, then sign in to the loop, the decoys and the records.</p>
 					<div className="gateway-note"><LockKeyhole size={15} /><span>Demo gateway: any email and a password of 6+ characters. Every session runs on sample data.</span></div>
 				</div>
@@ -232,13 +395,10 @@ function SignInGateway({ onSignIn, onRejectedAttempt }) {
 				<input id="email" autoComplete="email" type="email" placeholder="you@company.com" value={email} onChange={(event) => setEmail(event.target.value)} />
 				<label className="field-label" htmlFor="password">Password</label>
 				<div className="password-field"><input id="password" autoComplete="current-password" type={showPassword ? 'text' : 'password'} minLength={6} placeholder="At least 6 characters" value={password} onChange={(event) => setPassword(event.target.value)} /><button type="button" className="inline-action" onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
-				<span className="eyebrow access-eyebrow">ACCESS LEVEL</span>
-				<div className="role-selector" role="group" aria-label="Access level">{ROLE_NAMES.map((item) => <button type="button" key={item} className={role === item ? 'selected' : ''} aria-pressed={role === item} onClick={() => { setRole(item); setError('') }}>{item}</button>)}</div>
 				<p className="role-description">{ROLE_COPY[role]}</p>
 				{error && <p className="form-error" role="alert">{error}</p>}
 				<button className="button button-primary signin-submit" type="submit">{role === 'none' ? 'Continue unassigned' : `Sign in as ${role}`} <ArrowRight size={15} /></button>
-				<div className="quick-divider"><span>or quick access</span></div>
-				<div className="quick-access">{ROLE_NAMES.map((item) => <button type="button" key={item} onClick={() => quickSignIn(item)}><strong>{item}</strong><span>{item === 'Admin' ? 'Live loop control' : item === 'Analyst' ? 'Watch decoys (view-only)' : 'Statistics'}</span></button>)}</div>
+				<div className="quick-access" role="group" aria-label="Select access level">{ROLE_NAMES.map((item) => <button type="button" key={item} className={role === item ? 'selected' : ''} aria-pressed={role === item} onClick={() => { setRole(item); setError('') }}><strong>{item}</strong><span>{item === 'Admin' ? 'Live loop control' : item === 'Analyst' ? 'Watch decoys (view-only)' : 'Statistics'}</span></button>)}</div>
 			</form>
 		</main>
 	)
