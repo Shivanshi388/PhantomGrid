@@ -30,6 +30,15 @@
 	--text: var(--text-parchment);
 	--body: var(--text-linen);
 
+	--type-body: 16px;
+	--type-navigation: 15px;
+	--type-copy: 15px;
+	--type-secondary: 14px;
+	--type-label: 13px;
+	--type-section: 22px;
+	--type-page: clamp(28px, 2.4vw, 34px);
+	--type-stat: clamp(28px, 2.8vw, 36px);
+
 	--home-scale: 1;
 	--home-translate-y: 0px;
 	--grid-tx: 0px;
@@ -128,6 +137,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .public-nav nav a, .nav-signin { font-size: 11px; color: var(--text-linen); }
 .public-nav nav a:hover, .nav-signin:hover { color: var(--accent-canary); }
 .nav-signin { display: inline-flex; align-items: center; gap: 7px; margin-left: 18px; }
+.nav-register { min-height: 32px; padding: 0 12px; font-size: 10px; white-space: nowrap; }
 .hero-section {
 	min-height: 515px;
 	max-width: 1500px;
@@ -547,7 +557,10 @@ select:hover,
 .access-eyebrow { margin-top: 12px; }
 .role-description { min-height: 36px; margin: 8px 0 10px; color: var(--text-linen); font-size: 10px; line-height: 1.45; }
 .form-error { margin: 0 0 8px; color: var(--accent-critical); font-size: 10px; line-height: 1.4; }
+.form-success { margin: 0 0 8px; color: var(--accent-moss); font-size: 10px; line-height: 1.4; }
 .signin-submit { width: 100%; min-height: 42px; }
+.auth-switch { margin: 12px 0 0; color: var(--text-linen); text-align: center; font-size: 10px; }
+.auth-switch a { color: var(--accent-canary); font-weight: 700; }
 .quick-divider {
 	margin: 10px 0 8px;
 	display: flex;
@@ -638,6 +651,7 @@ select:hover,
 	.public-nav { min-height: 55px; padding: 0 13px; }
 	.public-nav nav { display: none; }
 	.nav-signin { margin-left: auto; font-size: 9px; }
+	.nav-register { min-height: 29px; padding: 0 9px; font-size: 9px; }
 	.hero-section { min-height: 530px; grid-template-columns: 1fr; padding: 44px 15px 28px; }
 	.hero-section h1 { margin: 34px 0 0; max-width: 320px; font-size: clamp(42px, 15vw, 57px); line-height: .96; }
 	.hero-copy { max-width: 370px; margin: 20px 0 22px; font-size: 14px; line-height: 1.55; }
@@ -767,4 +781,2107 @@ select:hover,
 	border-color: var(--accent-brass);
 	background: rgba(105, 33, 45, 0.42);
 	box-shadow: inset 0 0 0 1px rgba(180, 136, 52, 0.24);
+}
+
+/* Apply the shared type scale after component styles so every route stays consistent. */
+body {
+	font-size: var(--type-body);
+	line-height: 1.55;
+}
+
+.public-page,
+.signin-page,
+.pending-access,
+.workspace {
+	font-size: var(--type-body);
+	line-height: 1.55;
+}
+
+.wordmark { font-size: 14px; }
+.version-label,
+.hero-kicker,
+.eyebrow,
+.hero-footnote,
+.hero-system-top span,
+.hero-system-bottom span,
+.hero-system-status,
+.hero-flow-line small,
+.hero-room-card small,
+.hero-clue-card small,
+.public-step span,
+.public-stat-anchor,
+.signin-index,
+.field-label,
+.inline-action,
+.role-selector button,
+.role-description,
+.form-error,
+.form-success,
+.auth-switch,
+.quick-divider,
+.quick-access strong,
+.quick-access span,
+.pending-state,
+.pending-details dt { font-size: var(--type-label); }
+
+.public-nav nav a,
+.nav-signin { font-size: var(--type-navigation); }
+.nav-register { font-size: var(--type-navigation); }
+.hero-system-top strong,
+.hero-system-bottom strong,
+.hero-room-card strong,
+.hero-clue-card strong,
+.public-step strong,
+.quick-access strong { font-size: var(--type-secondary); }
+.hero-copy,
+.public-bottom p,
+.signin-story-copy > p,
+.gateway-note,
+.pending-panel,
+.pending-copy { font-size: var(--type-body); }
+.button,
+.text-link { font-size: var(--type-navigation); }
+.public-page .button,
+.signin-page .button,
+.pending-access .button { font-size: var(--type-navigation); }
+.section-heading h2,
+.public-bottom h2 { font-size: clamp(22px, 1.8vw, 24px); }
+.signin-story-copy h1 { font-size: clamp(38px, 4.8vw, 60px); }
+.signin-card h2 { font-size: 24px; }
+.signin-card input { min-height: 44px; font-size: var(--type-body); }
+.inline-action { height: 44px; }
+.signin-submit { min-height: 46px; }
+.auth-switch { line-height: 1.5; }
+.pending-panel h1 { font-size: var(--type-page); line-height: 1.12; }
+.pending-details dd { font-size: var(--type-secondary); }
+.public-stat-anchor,
+.hero-footnote { flex-wrap: wrap; gap: 10px 20px; }
+.wave-status { font-size: var(--type-label); }
+
+.workspace .app-navbar .wordmark { font-size: 14px; }
+.workspace .nav-live,
+.workspace .nav-health time,
+.workspace .role-pill,
+.workspace .sidebar-label,
+.workspace .sidebar-safety small,
+.workspace .sidebar-build,
+.workspace .eyebrow,
+.workspace .data-source,
+.workspace .status-chip,
+.workspace .demo-tag,
+.workspace .readonly-pill,
+.workspace .severity-text,
+.workspace .step-number,
+.workspace .activity-list time,
+.workspace .workspace-footer,
+.workspace .role-gate code,
+.workspace .step-tech,
+.workspace .console-progress > strong,
+.workspace .console-step > span,
+.workspace .console-step-copy small,
+.workspace .room-state,
+.workspace .transcript p > span,
+.workspace .canary-highlight,
+.workspace .canary-strip strong,
+.workspace .canary-pill,
+.workspace .canary-live,
+.workspace .key-active,
+.workspace .key-inactive,
+.workspace .clue-type,
+.workspace .clue-metadata span,
+.workspace .data-table th,
+.workspace .data-table .mono-cell,
+.workspace .record-kind,
+.workspace .chart-column strong,
+.workspace .chart-column > span,
+.workspace .severity-legend-item,
+.workspace .severity-legend-item small,
+.workspace .stats-trend-heading,
+.workspace .source-pill,
+.workspace .stats-source,
+.workspace .api-drawer-content code,
+.workspace .config-value > code,
+.workspace .settings-note code,
+.workspace .preference-state,
+.workspace .threat-detail-fields dt,
+.workspace .threat-status,
+.workspace code,
+.workspace .wave-status {
+	font-size: var(--type-label);
+}
+
+.workspace .nav-live,
+.workspace .sidebar-link,
+.workspace .app-navbar .nav-text-button,
+.workspace .app-navbar .nav-signout,
+.workspace .app-navbar .account-email,
+.workspace .metric-label,
+.workspace .metric-tile > span,
+.workspace .loop-step strong,
+.workspace .threat-copy strong,
+.workspace .status-label,
+.workspace .activity-content strong,
+.workspace .empty-state,
+.workspace .alert-banner,
+.workspace .role-gate p,
+.workspace .safety-step p,
+.workspace .safety-note,
+.workspace .console-step-copy strong,
+.workspace .control-label,
+.workspace .toggle-control,
+.workspace .simulate-panel > p,
+.workspace .confirm-modal p,
+.workspace .report-ready strong,
+.workspace .report-ready small,
+.workspace .segmented-control button,
+.workspace .room-select strong,
+.workspace .room-select small,
+.workspace .sample-warning,
+.workspace .room-metadata,
+.workspace .transcript p,
+.workspace .canary-strip,
+.workspace .canary-tag-group,
+.workspace .key-row strong,
+.workspace .key-row small,
+.workspace .empty-inline,
+.workspace .graph-legend,
+.workspace .graph-caption,
+.workspace .clue-detail p,
+.workspace .graph-footnote,
+.workspace .search-field input,
+.workspace .filter-select select,
+.workspace .data-table td,
+.workspace .data-table td strong,
+.workspace .table-foot,
+.workspace .report-summary p,
+.workspace .audit-foot,
+.workspace .chart-foot,
+.workspace .data-source-note,
+.workspace .api-drawer summary,
+.workspace .api-drawer-content p,
+.workspace .settings-intro,
+.workspace .config-value > span,
+.workspace .settings-note,
+.workspace .preference-copy small,
+.workspace .settings-control-row small,
+.workspace .threat-detail-fields dd,
+.workspace .threat-report p,
+.workspace .threat-report li,
+.workspace .threat-error,
+.workspace .threat-detail-empty {
+	font-size: var(--type-secondary);
+}
+
+.workspace .app-navbar .nav-text-button,
+.workspace .app-navbar .nav-signout,
+.workspace .sidebar-link,
+.workspace .segmented-control button,
+.workspace .button,
+.workspace .control-actions .button,
+.workspace .panel-title .text-link,
+.workspace .threat-detail-actions .button,
+.workspace .search-field input,
+.workspace .filter-select select,
+.workspace .stats-default select,
+.workspace input,
+.workspace select,
+.workspace textarea {
+	font-size: var(--type-navigation);
+}
+
+.workspace p,
+.workspace .page-heading p,
+.workspace .safety-step p,
+.workspace .simulate-panel > p,
+.workspace .confirm-modal p,
+.workspace .transcript p,
+.workspace .report-summary p,
+.workspace .api-drawer-content p,
+.workspace .threat-detail-description,
+.workspace .threat-report p,
+.workspace .threat-report li {
+	font-size: var(--type-copy);
+	line-height: 1.6;
+}
+
+.workspace h1,
+.workspace .page-heading h1 { font-size: var(--type-page); line-height: 1.15; }
+.workspace h2,
+.workspace .panel-title h2,
+.workspace .report-summary h2,
+.workspace .clue-detail h2 { font-size: var(--type-section); line-height: 1.25; }
+.workspace h3,
+.workspace .threat-report h3 { font-size: 20px; line-height: 1.3; }
+.workspace .metric-tile > strong,
+.workspace .metric-value-orbit > strong { font-size: var(--type-stat); line-height: 1.1; }
+.workspace .metric-label { font-size: var(--type-secondary); }
+.workspace .metric-tile > .metric-label { font-size: var(--type-secondary); }
+.workspace .metric-tile > span { font-size: var(--type-label); }
+.workspace .sidebar-safety strong,
+.workspace .status-indicator strong,
+.workspace .activity-content span,
+.workspace .threat-copy small,
+.workspace .activity-content strong,
+.workspace .key-row strong,
+.workspace .preference-copy strong,
+.workspace .settings-control-row strong { font-size: var(--type-secondary); }
+.workspace .sidebar-safety small,
+.workspace .metric-detail,
+.workspace .threat-copy small,
+.workspace .activity-content span,
+.workspace .report-ready small,
+.workspace .room-select small,
+.workspace .preference-copy small,
+.workspace .settings-control-row small { font-size: var(--type-label); }
+.workspace .data-table th { font-size: var(--type-label); }
+.workspace .data-table td,
+.workspace .data-table td strong,
+.workspace .data-table .mono-cell { font-size: var(--type-secondary); }
+.workspace .clue-metadata strong { font-size: var(--type-label); }
+.workspace .graph-node text { font-size: var(--type-label); }
+.workspace .severity-legend-item { min-height: 38px; padding: 6px 8px; }
+.workspace .severity-legend-item small { font-size: var(--type-label); }
+.workspace .role-pill,
+.workspace .status-chip,
+.workspace .data-source,
+.workspace .demo-tag,
+.workspace .readonly-pill,
+.workspace .source-pill,
+.workspace .threat-status,
+.workspace .canary-pill { min-height: 28px; padding: 4px 9px; }
+.workspace .data-table th { height: auto; padding: 10px; }
+.workspace .workspace-footer { flex-wrap: wrap; gap: 8px 16px; padding: 9px 0; }
+.workspace .table-foot { flex-wrap: wrap; }
+.workspace .sidebar-link { min-height: 42px; }
+.workspace .nav-live,
+.workspace .app-navbar .account-email { font-size: var(--type-navigation); }
+.workspace .data-table .mono-cell { overflow-wrap: anywhere; white-space: normal; }
+.workspace .records-toolbar { min-height: 68px; }
+.workspace .search-field { min-height: 42px; height: auto; }
+.workspace .filter-select { min-height: 42px; }
+.workspace .filter-select select { max-width: 180px; }
+.workspace .app-navbar .nav-text-button,
+.workspace .app-navbar .nav-signout { padding-top: 6px; padding-bottom: 6px; }
+
+@media (max-width: 760px) {
+	.public-page .public-nav { gap: 8px; }
+	.public-page .version-label { display: none; }
+	.public-page .wordmark { flex: 0 0 auto; font-size: 12px; letter-spacing: 1px; }
+	.public-page .nav-signin,
+	.public-page .nav-register { flex: 0 0 auto; }
+	.public-page .nav-signin { font-size: var(--type-secondary); }
+	.public-page .nav-register { min-height: 36px; font-size: var(--type-label); }
+	.public-page .hero-section h1 { font-size: clamp(42px, 12vw, 56px); line-height: 1; }
+	.public-page .hero-copy { font-size: var(--type-secondary); }
+	.signin-page .signin-story-copy h1 { font-size: clamp(36px, 10vw, 48px); }
+	.signin-page .signin-story-copy > p { font-size: var(--type-secondary); }
+	.signin-page .signin-card input { min-height: 44px; font-size: var(--type-body); }
+	.workspace .sidebar-link { min-height: 42px; font-size: var(--type-navigation); }
+	.workspace .page-heading h1 { font-size: var(--type-page); }
+	.workspace .page-heading p { font-size: var(--type-copy); }
+	.workspace .metric-tile { min-height: 108px; }
+	.workspace .metric-tile > strong { font-size: clamp(26px, 8vw, 34px); }
+}
+
+@media (max-width: 380px) {
+	.workspace .app-navbar .wordmark { font-size: 13px; letter-spacing: .6px; }
+	.workspace .nav-live { display: none; }
+	.public-page .public-nav { gap: 6px; }
+	.public-page .wordmark { font-size: 11px; }
+	.public-page .nav-signin { font-size: var(--type-label); }
+	.public-page .nav-register { padding: 0 7px; font-size: 12px; }
+}
+
+@media (max-height: 760px) {
+	.signin-page .signin-card {
+		max-height: calc(100vh - 24px);
+		overflow-y: auto;
+	}
+}
+
+
+
+/* ==========================================================
+   PHANTOMGRID ? UNIFIED FOUR-COLOUR DESIGN SYSTEM
+   ========================================================== */
+
+:root {
+  color-scheme: light;
+
+  --pg-paper: #F7F3E9;
+  --pg-white: #FFFEFA;
+  --pg-red: #A51F2B;
+  --pg-red-dark: #791722;
+  --pg-mustard: #D6AA32;
+  --pg-orange: #D96B36;
+  --pg-charcoal: #292824;
+  --pg-muted: #655F55;
+  --pg-border: #D9CCB8;
+  --pg-surface: #EEE5D6;
+  --pg-dark-surface: #302B28;
+  --pg-dark-text: #FFF9EE;
+  --pg-shadow: 0 5px 20px rgba(64, 42, 28, .09);
+}
+
+html, body, #root {
+  background: var(--pg-paper);
+  color: var(--pg-charcoal);
+}
+
+body {
+  color: var(--pg-charcoal);
+}
+
+h1, h2, h3, h4, h5, h6,
+p, label, small, strong, span {
+  text-shadow: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--pg-charcoal);
+}
+
+p, label, small {
+  color: var(--pg-muted);
+}
+
+/* Main workspace and navigation */
+.page-content,
+.dashboard-content,
+.workspace,
+.main-content {
+  color: var(--pg-charcoal);
+}
+
+.sidebar, .side-nav, aside {
+  background: var(--pg-dark-surface);
+  color: var(--pg-dark-text);
+}
+
+.sidebar *, .side-nav * {
+  color: inherit;
+}
+
+.sidebar a.active, .side-nav a.active,
+.sidebar button.active, .side-nav button.active {
+  background: var(--pg-red);
+  color: white;
+  border-color: var(--pg-red);
+}
+
+/* Cards and panels */
+.dashboard-panel, .card, .panel,
+.stat-card, .metric-card, .content-card {
+  background: var(--pg-white);
+  color: var(--pg-charcoal);
+  border: 1px solid var(--pg-border);
+  box-shadow: var(--pg-shadow);
+}
+
+.dashboard-panel h1, .dashboard-panel h2,
+.dashboard-panel h3, .card h2, .card h3,
+.panel h2, .panel h3 {
+  color: var(--pg-charcoal);
+}
+
+.dashboard-panel p, .card p, .panel p {
+  color: var(--pg-muted);
+}
+
+/* Four-colour accents */
+.eyebrow, .section-label {
+  color: var(--pg-red);
+}
+
+.badge, .status-badge {
+  border-color: var(--pg-border);
+}
+
+.button-primary, button.button-primary,
+.btn-primary {
+  background: var(--pg-red);
+  border-color: var(--pg-red);
+  color: #FFFFFF;
+}
+
+.button-primary:hover, .btn-primary:hover {
+  background: var(--pg-red-dark);
+  color: #FFFFFF;
+}
+
+.button-secondary, .btn-secondary {
+  background: var(--pg-mustard);
+  border-color: var(--pg-mustard);
+  color: var(--pg-charcoal);
+}
+
+.button-danger, .status-danger {
+  background: var(--pg-red);
+  color: #FFFFFF;
+}
+
+.status-warning, .warning, .status-pending {
+  background: #F4E5B9;
+  color: #60430A;
+  border-color: var(--pg-mustard);
+}
+
+.status-success {
+  background: #E5EBDD;
+  color: #294B2D;
+}
+
+/* Inputs */
+input, textarea, select {
+  background: var(--pg-white);
+  color: var(--pg-charcoal);
+  border-color: var(--pg-border);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #777064;
+  opacity: 1;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--pg-red);
+  outline-color: var(--pg-red);
+}
+
+/* Tables */
+table {
+  color: var(--pg-charcoal);
+  border-color: var(--pg-border);
+}
+
+th {
+  background: var(--pg-surface);
+  color: var(--pg-charcoal);
+}
+
+td {
+  color: var(--pg-charcoal);
+  border-color: var(--pg-border);
+}
+
+/* Navigation and segmented controls */
+.segmented-control {
+  background: var(--pg-surface);
+  border-color: var(--pg-border);
+}
+
+.segmented-control button {
+  color: var(--pg-charcoal);
+}
+
+.segmented-control button.selected {
+  background: var(--pg-red);
+  color: white;
+}
+
+/* Modals */
+.modal, .confirm-modal, .dialog {
+  background: var(--pg-white);
+  color: var(--pg-charcoal);
+  border: 1px solid var(--pg-border);
+}
+
+.modal h2, .confirm-modal h2, .dialog h2 {
+  color: var(--pg-charcoal);
+}
+
+/* Statistics and chart surfaces */
+.chart-container, .chart-panel, .graph-panel {
+  background: var(--pg-dark-surface);
+  color: var(--pg-dark-text);
+  border-color: #655044;
+}
+
+.chart-container h2, .chart-container h3,
+.chart-panel h2, .chart-panel h3,
+.graph-panel h2, .graph-panel h3 {
+  color: var(--pg-dark-text);
+}
+
+.chart-container p, .chart-panel p,
+.graph-panel p {
+  color: #E8DCCB;
+}
+
+/* SVG chart and graph readability */
+svg text {
+  fill: currentColor;
+}
+
+.chart-container svg text,
+.chart-panel svg text,
+.graph-panel svg text {
+  fill: var(--pg-dark-text);
+}
+
+/* Clue graph: visible canvas, nodes and connections */
+.clue-graph, .clue-graph-container,
+.graph-container, .network-graph {
+  background: #FFF9EE !important;
+  color: #29231F !important;
+  border: 1px solid #E3C98B;
+  border-radius: 12px;
+}
+
+.clue-graph svg, .clue-graph-container svg,
+.graph-container svg, .network-graph svg {
+  background: transparent;
+}
+
+.clue-graph svg line,
+.clue-graph svg path,
+.clue-graph-container svg line,
+.clue-graph-container svg path,
+.graph-container svg line,
+.graph-container svg path {
+  stroke: var(--pg-mustard);
+}
+
+.clue-graph svg circle,
+.clue-graph-container svg circle,
+.graph-container svg circle {
+  stroke: var(--pg-orange);
+  stroke-width: 2px;
+}
+
+.clue-graph svg text,
+.clue-graph-container svg text,
+.graph-container svg text {
+  fill: #29231F !important;
+}
+
+/* Room and activity states */
+.room-select {
+  color: var(--pg-charcoal);
+  background: var(--pg-white);
+  border-color: var(--pg-border);
+}
+
+.room-select.selected {
+  background: #F5E4D8;
+  border-color: var(--pg-red);
+}
+
+.room-state {
+  color: var(--pg-red);
+}
+
+/* Accessibility and responsive safety */
+a {
+  color: var(--pg-red);
+}
+
+a:hover {
+  color: var(--pg-red-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pg-orange);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-panel, .card, .panel {
+    max-width: 100%;
+  }
+}
+
+
+/* PHANTOMGRID ? FINAL TEXT CONTRAST FIX */
+
+.page-content .page-heading h1,
+.page-content h1 {
+    color: #292824 !important;
+}
+
+.page-content .page-heading p {
+    color: #514B43 !important;
+    opacity: 1 !important;
+}
+
+.page-content .eyebrow,
+.dashboard-panel .eyebrow,
+.panel-title .eyebrow {
+    color: #A51F2B !important;
+    opacity: 1 !important;
+}
+
+.dashboard-panel h1,
+.dashboard-panel h2,
+.dashboard-panel h3,
+.card h1, .card h2, .card h3 {
+    color: #292824 !important;
+}
+
+.dashboard-panel p,
+.dashboard-panel small,
+.dashboard-panel label {
+    color: #514B43 !important;
+    opacity: 1 !important;
+}
+
+.room-metadata,
+.room-metadata *,
+.transcript,
+.transcript *,
+.empty-inline {
+    color: #292824 !important;
+    opacity: 1 !important;
+}
+
+.room-select,
+.room-select * {
+    color: #292824 !important;
+    opacity: 1 !important;
+}
+
+.room-select small {
+    color: #655F55 !important;
+}
+
+.chart-panel .eyebrow,
+.chart-container .eyebrow {
+    color: #F0C65C !important;
+}
+
+.sidebar, .sidebar * {
+    color: #F7F3E9;
+}
+
+.sidebar a.active,
+.sidebar button.active {
+    color: #FFFFFF !important;
+}
+
+.button-primary, .button-danger {
+    color: #FFFFFF !important;
+}
+
+.button-secondary {
+    color: #292824 !important;
+}
+
+input, textarea, select {
+    color: #292824 !important;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #655F55 !important;
+    opacity: 1 !important;
+}
+
+
+
+/* ============================================================
+   PHANTOM GRID ? FOUR COLOUR SURFACE & CONTRAST SYSTEM
+   Final global correction
+   ============================================================ */
+
+:root {
+  --pg-paper: #F7F3E9;
+  --pg-white: #FFFEFA;
+  --pg-red: #A51F2B;
+  --pg-red-dark: #791722;
+  --pg-mustard: #D6AA32;
+  --pg-orange: #D96B36;
+  --pg-ink: #292824;
+  --pg-muted: #51483F;
+  --pg-border: #D9C7A8;
+  --pg-soft-red: #F2DDDA;
+  --pg-soft-yellow: #F5EBCB;
+  --pg-soft-orange: #F5E0D2;
+}
+
+/* Overall surfaces */
+html, body, #root,
+.page-content,
+.dashboard-content,
+.main-content,
+.workspace {
+  background-color: var(--pg-paper) !important;
+  color: var(--pg-ink) !important;
+}
+
+/* Remove grey and charcoal card backgrounds */
+.dashboard-panel,
+.card,
+.panel,
+.stat-card,
+.metric-card,
+.content-card,
+.settings-card,
+.settings-panel,
+.audit-panel,
+.chart-container,
+.chart-panel {
+  background-color: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border: 1px solid var(--pg-border) !important;
+}
+
+/* Give important cards distinct palette surfaces */
+.stat-card:nth-child(4n + 1),
+.metric-card:nth-child(4n + 1) {
+  background: var(--pg-soft-red) !important;
+}
+
+.stat-card:nth-child(4n + 2),
+.metric-card:nth-child(4n + 2) {
+  background: var(--pg-soft-yellow) !important;
+}
+
+.stat-card:nth-child(4n + 3),
+.metric-card:nth-child(4n + 3) {
+  background: var(--pg-soft-orange) !important;
+}
+
+/* Text must remain readable on light surfaces */
+.page-content h1,
+.page-content h2,
+.page-content h3,
+.page-content h4,
+.dashboard-panel h1,
+.dashboard-panel h2,
+.dashboard-panel h3,
+.card h1,
+.card h2,
+.card h3 {
+  color: var(--pg-ink) !important;
+  opacity: 1 !important;
+}
+
+.page-content p,
+.page-content small,
+.page-content label,
+.dashboard-panel p,
+.dashboard-panel small,
+.dashboard-panel label {
+  color: var(--pg-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Small labels, captions and metadata */
+.eyebrow,
+.section-label,
+.panel-title .eyebrow,
+.page-heading .eyebrow {
+  color: var(--pg-red) !important;
+  opacity: 1 !important;
+}
+
+.room-metadata *,
+.room-select *,
+.transcript *,
+.empty-inline,
+.caption,
+.helper-text,
+.form-hint {
+  color: var(--pg-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Navigation retains dark identity, without grey */
+.sidebar,
+.side-nav {
+  background: var(--pg-red-dark) !important;
+  color: var(--pg-white) !important;
+}
+
+.sidebar a,
+.sidebar button,
+.side-nav a,
+.side-nav button {
+  color: var(--pg-white) !important;
+}
+
+.sidebar a.active,
+.sidebar button.active,
+.side-nav a.active,
+.side-nav button.active {
+  background: var(--pg-mustard) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-orange) !important;
+}
+
+/* Header */
+header,
+.topbar,
+.app-header {
+  background: var(--pg-red-dark) !important;
+  color: var(--pg-white) !important;
+}
+
+header *,
+.topbar *,
+.app-header * {
+  color: var(--pg-white) !important;
+}
+
+/* Buttons */
+button,
+.button {
+  opacity: 1 !important;
+}
+
+.button-primary,
+.btn-primary,
+button.button-primary {
+  background: var(--pg-red) !important;
+  border-color: var(--pg-red) !important;
+  color: white !important;
+}
+
+.button-secondary,
+.btn-secondary {
+  background: var(--pg-mustard) !important;
+  border-color: var(--pg-mustard) !important;
+  color: var(--pg-ink) !important;
+}
+
+.button-danger,
+.btn-danger {
+  background: var(--pg-red-dark) !important;
+  color: white !important;
+}
+
+/* Form fields and dropdowns */
+input, textarea, select,
+[role="combobox"],
+option {
+  background-color: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #65594C !important;
+  opacity: 1 !important;
+}
+
+/* Tables and data rows */
+table,
+thead,
+tbody,
+tr,
+td {
+  color: var(--pg-ink);
+}
+
+th {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+td {
+  background: var(--pg-white);
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+/* Replace grey alternating rows */
+tbody tr:nth-child(even) td {
+  background: var(--pg-soft-orange) !important;
+}
+
+/* Status and information surfaces */
+.status-card,
+.status-row,
+.info-row,
+.metadata-row,
+.system-status-row {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+.status-card *,
+.status-row *,
+.info-row *,
+.metadata-row *,
+.system-status-row * {
+  color: var(--pg-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Statistics and severity sections */
+.severity-breakdown,
+.severity-panel,
+.statistics-panel {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+.severity-breakdown *,
+.severity-panel *,
+.statistics-panel * {
+  color: var(--pg-ink);
+}
+
+/* Clue graph */
+.graph-panel,
+.graph-container,
+.clue-graph-container,
+.network-graph {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+.graph-panel svg text,
+.graph-container svg text,
+.clue-graph-container svg text,
+.network-graph svg text {
+  fill: var(--pg-ink) !important;
+}
+
+/* Graph connections */
+.graph-panel svg line,
+.graph-panel svg path,
+.graph-container svg line,
+.graph-container svg path {
+  stroke: var(--pg-red) !important;
+}
+
+/* Decoy room cards */
+.room-select {
+  background: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+.room-select.selected {
+  background: var(--pg-soft-red) !important;
+  border-color: var(--pg-red) !important;
+}
+
+/* Modal and alert surfaces */
+.modal,
+.confirm-modal,
+.dialog,
+.alert,
+.notice {
+  background: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+.modal *,
+.confirm-modal *,
+.dialog *,
+.alert *,
+.notice * {
+  color: var(--pg-ink);
+}
+
+/* Footer and environment information */
+footer,
+.app-footer {
+  background: var(--pg-red-dark) !important;
+  color: var(--pg-white) !important;
+}
+
+/* No faded text on disabled-looking content */
+.page-content .muted,
+.page-content .subtle,
+.page-content .secondary-text {
+  color: var(--pg-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--pg-orange) !important;
+  outline-offset: 3px;
+}
+
+
+
+/* PHANTOM GRID ? SAFETY LOOP VISUAL CORRECTION */
+
+.page-content [class*="step-card"],
+.page-content [class*="loop-step"],
+.page-content [class*="pipeline-step"],
+.page-content [class*="safety-step"] {
+    background: #F7F3E9 !important;
+    color: #292824 !important;
+    border: 1px solid #D6AA32 !important;
+    box-shadow: 0 4px 12px rgba(80, 45, 25, .08) !important;
+}
+
+.page-content [class*="step-card"] *,
+.page-content [class*="loop-step"] *,
+.page-content [class*="pipeline-step"] *,
+.page-content [class*="safety-step"] * {
+    color: #292824 !important;
+    opacity: 1 !important;
+}
+
+/* Four-colour variation across the six steps */
+.page-content [class*="step-card"]:nth-child(4n+1),
+.page-content [class*="loop-step"]:nth-child(4n+1),
+.page-content [class*="pipeline-step"]:nth-child(4n+1) {
+    background: #F2DDDA !important;
+}
+
+.page-content [class*="step-card"]:nth-child(4n+2),
+.page-content [class*="loop-step"]:nth-child(4n+2),
+.page-content [class*="pipeline-step"]:nth-child(4n+2) {
+    background: #F5EBCB !important;
+}
+
+.page-content [class*="step-card"]:nth-child(4n+3),
+.page-content [class*="loop-step"]:nth-child(4n+3),
+.page-content [class*="pipeline-step"]:nth-child(4n+3) {
+    background: #F5E0D2 !important;
+}
+
+.page-content [class*="step-card"]:nth-child(4n),
+.page-content [class*="loop-step"]:nth-child(4n),
+.page-content [class*="pipeline-step"]:nth-child(4n) {
+    background: #F7F3E9 !important;
+}
+
+/* Remove dark overlays and disabled-looking text */
+.page-content [class*="step-card"] h1,
+.page-content [class*="step-card"] h2,
+.page-content [class*="step-card"] h3,
+.page-content [class*="step-card"] p,
+.page-content [class*="step-card"] small,
+.page-content [class*="loop-step"] h1,
+.page-content [class*="loop-step"] h2,
+.page-content [class*="loop-step"] h3,
+.page-content [class*="loop-step"] p,
+.page-content [class*="loop-step"] small {
+    color: #292824 !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+
+
+/* ==========================================================
+   PHANTOM GRID ? ALL PAGE SURFACE CORRECTION
+   Applies to shared components across all workspace pages.
+   ========================================================== */
+
+/* Main panels and nested content surfaces */
+.page-content .dashboard-panel,
+.page-content .dashboard-panel [class*="row"],
+.page-content .dashboard-panel [class*="detail"],
+.page-content .dashboard-panel [class*="metadata"],
+.page-content .dashboard-panel [class*="status"],
+.page-content .dashboard-panel [class*="setting"],
+.page-content .dashboard-panel [class*="record"],
+.page-content .dashboard-panel [class*="preference"],
+.page-content .dashboard-panel [class*="information"] {
+    color: #292824 !important;
+    border-color: #D9C7A8 !important;
+}
+
+/* Replace muddy grey/brown information rows */
+.page-content .dashboard-panel [class*="row"],
+.page-content .dashboard-panel [class*="detail"],
+.page-content .dashboard-panel [class*="metadata"],
+.page-content .dashboard-panel [class*="status"],
+.page-content .dashboard-panel [class*="setting"] {
+    background-color: #F5EBCB !important;
+}
+
+/* Alternating palette surfaces */
+.page-content .dashboard-panel [class*="row"]:nth-child(even),
+.page-content .dashboard-panel [class*="detail"]:nth-child(even) {
+    background-color: #F5E0D2 !important;
+}
+
+/* All text inside light workspace panels */
+.page-content .dashboard-panel h1,
+.page-content .dashboard-panel h2,
+.page-content .dashboard-panel h3,
+.page-content .dashboard-panel h4,
+.page-content .dashboard-panel p,
+.page-content .dashboard-panel span,
+.page-content .dashboard-panel label,
+.page-content .dashboard-panel small,
+.page-content .dashboard-panel strong,
+.page-content .dashboard-panel td,
+.page-content .dashboard-panel th {
+    opacity: 1 !important;
+}
+
+/* Readable headings and descriptions */
+.page-content .dashboard-panel h1,
+.page-content .dashboard-panel h2,
+.page-content .dashboard-panel h3,
+.page-content .dashboard-panel h4 {
+    color: #292824 !important;
+}
+
+.page-content .dashboard-panel p,
+.page-content .dashboard-panel small,
+.page-content .dashboard-panel label {
+    color: #51483F !important;
+}
+
+/* Settings tables and session information */
+.page-content table,
+.page-content table tr,
+.page-content table td,
+.page-content table th {
+    background-color: #FFFEFA !important;
+    color: #292824 !important;
+    border-color: #D9C7A8 !important;
+}
+
+.page-content table th {
+    background-color: #F5EBCB !important;
+}
+
+/* Statistics cards */
+.page-content .stat-card,
+.page-content .metric-card {
+    color: #292824 !important;
+}
+
+.page-content .stat-card *,
+.page-content .metric-card * {
+    opacity: 1 !important;
+}
+
+/* Records and audit rows */
+.page-content .record-row,
+.page-content .audit-row,
+.page-content .event-row,
+.page-content .activity-row {
+    background: #F5E0D2 !important;
+    color: #292824 !important;
+    border-color: #D9C7A8 !important;
+}
+
+.page-content .record-row *,
+.page-content .audit-row *,
+.page-content .event-row *,
+.page-content .activity-row * {
+    color: #292824 !important;
+    opacity: 1 !important;
+}
+
+/* Decoy room transcript metadata */
+.page-content .room-metadata,
+.page-content .room-metadata span,
+.page-content .room-metadata strong,
+.page-content .transcript,
+.page-content .transcript p,
+.page-content .transcript small {
+    background-color: #F5EBCB !important;
+    color: #292824 !important;
+    opacity: 1 !important;
+}
+
+/* Dropdowns and compact controls */
+.page-content select,
+.page-content option,
+.page-content input,
+.page-content textarea {
+    background: #FFFEFA !important;
+    color: #292824 !important;
+    border-color: #D9C7A8 !important;
+}
+
+.page-content select option {
+    background: #FFFEFA !important;
+    color: #292824 !important;
+}
+
+/* Small secondary text and badges */
+.page-content .caption,
+.page-content .helper-text,
+.page-content .form-hint,
+.page-content .empty-inline {
+    color: #51483F !important;
+    opacity: 1 !important;
+}
+
+/* Keep the intended four-colour identity */
+.page-content .eyebrow {
+    color: #A51F2B !important;
+}
+
+.page-content .status-warning {
+    background: #F5EBCB !important;
+    color: #60430A !important;
+}
+
+.page-content .status-danger {
+    background: #A51F2B !important;
+    color: #FFFFFF !important;
+}
+
+.page-content .status-success {
+    background: #F5E0D2 !important;
+    color: #51483F !important;
+}
+
+
+/* Decoy Rooms — warm palette and readable transcript */
+.room-list-panel .room-signal {
+    background: #F5E4D8 !important;
+    color: #A51F2B !important;
+    border: 1px solid #E5B9A6 !important;
+}
+
+.room-list-panel .room-select.selected .room-signal {
+    background: #A51F2B !important;
+    color: #FFF9EE !important;
+}
+
+.room-list-panel .room-select small {
+    color: #766052 !important;
+}
+
+.room-list-panel .room-state,
+.transcript-panel .room-state {
+    color: #A51F2B !important;
+}
+
+.transcript-panel .room-metadata {
+    background: #F7EBCB !important;
+    border-color: #E4D3A8 !important;
+    color: #725A3D !important;
+}
+
+.transcript-panel .room-metadata strong {
+    color: #342D29 !important;
+}
+
+.transcript-panel .transcript {
+    background: #FFF9EE !important;
+    border: 1px solid #E8DCC7 !important;
+    border-radius: 8px;
+    padding: 12px !important;
+}
+
+.transcript-panel .transcript .helper-line {
+    background: #F5E4D8 !important;
+    color: #342D29 !important;
+    border-left: 3px solid #C94F24;
+}
+
+.transcript-panel .transcript .visitor-line {
+    background: #F7EBCB !important;
+    color: #342D29 !important;
+    border-left: 3px solid #D6A92D;
+}
+
+.transcript-panel .transcript p > span {
+    color: #A51F2B !important;
+}
+
+.transcript-panel .transcript p strong,
+.transcript-panel .transcript p small {
+    color: #554437 !important;
+}
+
+.transcript-panel .transcript .empty-inline {
+    color: #766052 !important;
+    background: #F7EBCB !important;
+    border-radius: 6px;
+    padding: 18px !important;
+}
+
+
+/* =====================================================
+   PHANTOM GRID — COMMAND CONSOLE FINAL VISUAL FIX
+   Warm ivory / crimson / mustard / orange
+   ===================================================== */
+
+.workspace .console-step,
+.workspace .console-step:nth-child(odd),
+.workspace .console-step:nth-child(even) {
+    background: #FFF9EE !important;
+    border: 1px solid #E8DCC7 !important;
+    border-left: 3px solid #D6A92D !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+    color: #342D29 !important;
+    padding: 12px !important;
+    min-height: 65px !important;
+}
+
+.workspace .console-step:nth-child(2),
+.workspace .console-step:nth-child(5) {
+    border-left-color: #C94F24 !important;
+}
+
+.workspace .console-step:nth-child(3),
+.workspace .console-step:nth-child(6) {
+    border-left-color: #A51F2B !important;
+}
+
+.workspace .console-step > span {
+    background: #F7EBCB !important;
+    border: 1px solid #D6A92D !important;
+    color: #342D29 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    flex-shrink: 0;
+}
+
+.workspace .console-step.complete > span {
+    background: #E5EEDC !important;
+    border-color: #78966B !important;
+    color: #385A36 !important;
+}
+
+.workspace .console-step.halted > span {
+    background: #F8DFDC !important;
+    border-color: #A51F2B !important;
+    color: #A51F2B !important;
+}
+
+.workspace .console-step-copy strong {
+    color: #342D29 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+}
+
+.workspace .console-step-copy small {
+    color: #765C47 !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: .6px !important;
+    line-height: 1.5 !important;
+    margin-top: 5px !important;
+}
+
+.workspace .console-progress > strong {
+    color: #765C47 !important;
+    font-size: 11px !important;
+}
+
+.workspace .progress-track {
+    background: #E8DCC7 !important;
+}
+
+.workspace .progress-track span {
+    background: linear-gradient(90deg, #D6A92D, #C94F24) !important;
+}
+
+.workspace .console-controls {
+    border-top: 1px solid #E8DCC7 !important;
+}
+
+.workspace .control-label,
+.workspace .control-label strong {
+    color: #554437 !important;
+    font-size: 12px !important;
+}
+
+.workspace .simulate-panel > p {
+    color: #554437 !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+}
+
+.workspace .simulation-status .status-indicator {
+    background: #F7EBCB !important;
+    border: 0 !important;
+    border-bottom: 1px solid #E8DCC7 !important;
+    color: #342D29 !important;
+    min-height: 38px !important;
+    padding: 9px 12px !important;
+}
+
+.workspace .simulation-status .status-indicator:nth-child(even) {
+    background: #F5E4D8 !important;
+}
+
+.workspace .simulation-status .status-indicator *,
+.workspace .simulation-status .status-indicator span,
+.workspace .simulation-status .status-indicator strong {
+    color: #554437 !important;
+}
+
+.workspace .simulation-status .status-indicator strong {
+    color: #526C45 !important;
+}
+
+.workspace .console-grid .dashboard-panel {
+    background: #FFFCF5 !important;
+    color: #342D29 !important;
+}
+
+.workspace .console-grid h2,
+.workspace .console-grid h3,
+.workspace .console-grid label {
+    color: #342D29 !important;
+}
+
+.workspace .console-grid input,
+.workspace .console-grid select {
+    color: #342D29 !important;
+    background: #FFFDF8 !important;
+    border: 1px solid #DCCDB5 !important;
+}
+
+.workspace .console-grid input::placeholder {
+    color: #897764 !important;
+    opacity: 1 !important;
+}
+
+.workspace .console-grid .empty-state {
+    color: #765C47 !important;
+    background: transparent !important;
+}
+
+/* Remove unnecessary dark rectangular backgrounds */
+.workspace .console-grid .console-step-copy,
+.workspace .console-grid .console-controls,
+.workspace .console-grid .control-actions {
+    box-shadow: none !important;
+}
+
+
+/* HOMEPAGE — FIX ALL LOW-CONTRAST TEXT */
+
+/* Main hero */
+.public-page .hero-section h1 {
+    color: #342D29 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+.public-page .hero-kicker {
+    color: #A51F2B !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+
+.public-page .hero-copy {
+    color: #554437 !important;
+    opacity: 1 !important;
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+}
+
+.public-page .hero-footnote,
+.public-page .hero-footnote span {
+    color: #766052 !important;
+    opacity: 1 !important;
+}
+
+/* Safety Loop — dark section needs light text */
+.public-page .public-process {
+    background: #342D29 !important;
+}
+
+.public-page .public-process .section-heading .eyebrow {
+    color: #E05B3B !important;
+    opacity: 1 !important;
+}
+
+.public-page .public-process .section-heading h2 {
+    color: #FFF9EE !important;
+    opacity: 1 !important;
+}
+
+/* Six process steps */
+.public-page .public-step {
+    background: #F7EBCB !important;
+    border: 1px solid #D6A92D !important;
+}
+
+.public-page .public-step strong {
+    color: #342D29 !important;
+    opacity: 1 !important;
+}
+
+.public-page .public-step > span {
+    color: #A51F2B !important;
+    opacity: 1 !important;
+}
+
+/* Bottom section */
+.public-page .public-bottom {
+    background: #FFF9EE !important;
+}
+
+.public-page .public-bottom .eyebrow {
+    color: #A51F2B !important;
+    opacity: 1 !important;
+}
+
+.public-page .public-bottom h2 {
+    color: #342D29 !important;
+    opacity: 1 !important;
+}
+
+.public-page .public-bottom p {
+    color: #554437 !important;
+    opacity: 1 !important;
+}
+
+
+/* ACCESS PORTAL — contrast and palette correction */
+.signin-page {
+    background: #F7F2E6 !important;
+    color: #302722 !important;
+}
+
+.signin-page .wordmark {
+    color: #941D2B !important;
+}
+
+.signin-page .signin-story-copy h1 {
+    color: #302722 !important;
+}
+
+.signin-page .signin-story-copy > p {
+    color: #62564C !important;
+}
+
+.signin-page .signin-story-copy .hero-kicker {
+    color: #A51F30 !important;
+}
+
+.signin-page .signin-index {
+    color: #75685A !important;
+}
+
+.signin-page .gateway-note {
+    background: #F1E5C5 !important;
+    color: #302722 !important;
+    border: 1px solid #D8BD79 !important;
+}
+
+.signin-page .gateway-note svg {
+    color: #C65A2A !important;
+}
+
+.signin-page .signin-card {
+    background: #FFFCF5 !important;
+    color: #302722 !important;
+    border: 1px solid #D8BD79 !important;
+    box-shadow: 0 16px 40px rgba(48, 39, 34, 0.10) !important;
+}
+
+.signin-page .signin-card h2 {
+    color: #302722 !important;
+}
+
+.signin-page .signin-card .eyebrow {
+    color: #A51F30 !important;
+}
+
+.signin-page .signin-card .field-label {
+    color: #40342D !important;
+}
+
+.signin-page .signin-card input {
+    background: #FFFFFF !important;
+    color: #302722 !important;
+    border: 1px solid #CDBFA8 !important;
+}
+
+.signin-page .signin-card input::placeholder {
+    color: #81766B !important;
+    opacity: 1 !important;
+}
+
+.signin-page .signin-card .auth-switch {
+    color: #62564C !important;
+}
+
+.signin-page .signin-card .auth-switch a {
+    color: #A51F30 !important;
+}
+
+
+/* ACCESS PORTAL — warm editorial visual treatment */
+.signin-page {
+    background:
+        radial-gradient(ellipse at 15% 75%, rgba(218, 164, 47, .13), transparent 27%),
+        radial-gradient(ellipse at 82% 15%, rgba(165, 31, 48, .07), transparent 24%),
+        radial-gradient(ellipse at 48% 95%, rgba(198, 90, 42, .08), transparent 30%),
+        #F7F2E6 !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.signin-story {
+    position: relative;
+}
+
+.signin-story-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.signin-story-copy::before {
+    content: "";
+    position: absolute;
+    width: 390px;
+    height: 390px;
+    border: 1px solid rgba(198, 90, 42, .16);
+    border-radius: 50%;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-43%);
+    z-index: -1;
+    pointer-events: none;
+    box-shadow:
+        0 0 0 24px rgba(218, 164, 47, .035),
+        0 0 0 48px rgba(165, 31, 48, .025);
+}
+
+.signin-story-copy .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    background: #F1E5C5;
+    border-left: 3px solid #C65A2A;
+    border-radius: 3px;
+}
+
+.signin-story-copy h1 {
+    max-width: 560px;
+}
+
+.signin-story-copy > p {
+    color: #62564C !important;
+}
+
+.signin-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #FFFCF5, #F8F0DF) !important;
+    border: 1px solid #D8BD79 !important;
+    border-radius: 15px !important;
+    box-shadow: 0 20px 55px rgba(65, 43, 28, .12) !important;
+}
+
+.signin-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #941D2B 0%, #C65A2A 65%, #D8A42F 100%);
+}
+
+.signin-card .eyebrow {
+    color: #941D2B !important;
+}
+
+.signin-card h2 {
+    margin-top: 10px;
+    color: #302722 !important;
+}
+
+.signin-card .field-label {
+    color: #40342D !important;
+}
+
+.signin-card input {
+    border-radius: 7px !important;
+    background: #FFFFFF !important;
+    border-color: #D8CBB5 !important;
+}
+
+.signin-card input:focus {
+    border-color: #C65A2A !important;
+    box-shadow: 0 0 0 3px rgba(198, 90, 42, .12) !important;
+}
+
+.signin-card small,
+.signin-card .password-hint,
+.signin-card .field-hint {
+    color: #62564C !important;
+}
+
+.signin-card .signin-submit {
+    background: linear-gradient(100deg, #941D2B, #B52535) !important;
+}
+
+.signin-card .auth-switch {
+    color: #62564C !important;
+}
+
+.signin-index {
+    color: #75685A !important;
+    letter-spacing: 1.4px;
+}
+
+@media (max-width: 760px) {
+    .signin-story-copy::before {
+        width: 260px;
+        height: 260px;
+    }
+}
+
+
+/* FINAL SIDEBAR THEME — unified warm contrast */
+.workspace .app-sidebar {
+    background: #514039 !important;
+    border-right: 1px solid #765C49 !important;
+    color: #FFF9EE !important;
+}
+
+.workspace .app-sidebar .sidebar-label {
+    color: #E8CFA9 !important;
+}
+
+.workspace .app-sidebar .sidebar-link {
+    background: transparent !important;
+    color: #F1E5D5 !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+}
+
+.workspace .app-sidebar .sidebar-link:hover {
+    background: #705448 !important;
+    color: #FFF9EE !important;
+    border-color: #92705A !important;
+}
+
+.workspace .app-sidebar .sidebar-link.active,
+.workspace .app-sidebar .sidebar-link.active[href="/overview"] {
+    background: #F1E5C5 !important;
+    color: #34251F !important;
+    border-color: #D99521 !important;
+    box-shadow: inset 4px 0 0 #B32632 !important;
+}
+
+.workspace .app-sidebar .sidebar-link.active svg {
+    color: #B32632 !important;
+}
+
+.workspace .app-sidebar .sidebar-safety,
+.workspace .app-sidebar .sidebar-build {
+    background: #604B42 !important;
+    border-color: #80634F !important;
+    color: #F1E5C5 !important;
+}
+
+.workspace .app-sidebar .sidebar-safety strong,
+.workspace .app-sidebar .sidebar-safety small {
+    color: #FFF9EE !important;
+}
+
+
+/* Unified crimson sidebar */
+.workspace .app-sidebar {
+    background: #861B26 !important;
+    border-right: 1px solid #A43A3F !important;
+}
+
+.workspace .app-sidebar .sidebar-link {
+    background: transparent !important;
+    color: #FFF3E5 !important;
+    border-color: transparent !important;
+}
+
+.workspace .app-sidebar .sidebar-link:hover {
+    background: #A52B35 !important;
+    color: #FFFFFF !important;
+}
+
+.workspace .app-sidebar .sidebar-link.active,
+.workspace .app-sidebar .sidebar-link.active[href="/overview"] {
+    background: #F4EBD8 !important;
+    color: #861B26 !important;
+    border-color: #D99521 !important;
+    box-shadow: inset 4px 0 0 #D99521 !important;
+}
+
+.workspace .app-sidebar .sidebar-link.active svg {
+    color: #C65328 !important;
+}
+
+.workspace .app-sidebar .sidebar-label {
+    color: #F1D8C4 !important;
+}
+
+.workspace .app-sidebar .sidebar-safety,
+.workspace .app-sidebar .sidebar-build {
+    background: #70202A !important;
+    border-color: #A34A48 !important;
+    color: #F4D9A0 !important;
+}
+
+.workspace .app-sidebar .sidebar-safety strong,
+.workspace .app-sidebar .sidebar-safety small {
+    color: #FFF3E5 !important;
+}
+
+
+/* Sidebar separation and depth */
+.workspace .app-sidebar {
+    background: #861B26 !important;
+    border-right: 3px solid #D9A52B !important;
+    box-shadow: 4px 0 12px rgba(45, 27, 20, 0.20) !important;
+    position: relative;
+    z-index: 5;
+}
+
+/* Sidebar section separator */
+.workspace .app-sidebar .sidebar-label {
+    border-bottom: 1px solid rgba(244, 219, 160, 0.35);
+    padding-bottom: 10px;
+}
+
+/* Active navigation item */
+.workspace .app-sidebar .sidebar-link.active {
+    border: 1px solid #D9A52B !important;
+    border-left: 4px solid #C65328 !important;
+    background: #F4EBD8 !important;
+    color: #861B26 !important;
+}
+
+/* Bottom environment panel */
+.workspace .app-sidebar .sidebar-safety,
+.workspace .app-sidebar .sidebar-build {
+    border: 1px solid #D9A52B !important;
+    background: #70202A !important;
+}
+
+
+/* Final unified workspace sidebar */
+.workspace .workspace-layout {
+    align-items: stretch;
+}
+
+.workspace .app-sidebar {
+    position: sticky !important;
+    top: 58px !important;
+    align-self: start;
+    height: calc(100vh - 58px) !important;
+    min-height: 530px;
+    margin: 0;
+    background: #861B26 !important;
+    border-right: 3px solid #D9A52B !important;
+    box-shadow: 4px 0 14px rgba(45, 27, 20, 0.18);
+    z-index: 5;
+}
+
+
+/* Refined crimson, walnut and gold sidebar */
+.workspace .app-sidebar {
+    background: linear-gradient(
+        180deg,
+        #76232B 0%,
+        #70232A 48%,
+        #61232A 100%
+    ) !important;
+    border-right: 2px solid #D9A52B !important;
+    box-shadow: 5px 0 18px rgba(48, 27, 20, 0.12);
+}
+
+/* Sidebar section heading */
+.workspace .sidebar-label {
+    color: #F2D58B !important;
+    border-bottom: 1px solid rgba(245, 220, 160, 0.24);
+    margin: 0 3px 12px;
+}
+
+/* Navigation links: subtle separation instead of a solid red wall */
+.workspace .sidebar-link {
+    background: rgba(43, 29, 26, 0.19) !important;
+    border: 1px solid rgba(255, 239, 211, 0.07) !important;
+    color: #FFF4E5 !important;
+    border-radius: 7px;
+    margin-bottom: 3px;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.workspace .sidebar-link:hover {
+    background: rgba(255, 239, 211, 0.13) !important;
+    border-color: rgba(240, 198, 105, 0.42) !important;
+}
+
+.workspace .sidebar-link.active,
+.workspace .sidebar-link[aria-current="page"] {
+    background: #F5EBD2 !important;
+    color: #76232B !important;
+    border: 1px solid #D9A52B !important;
+    box-shadow: inset 3px 0 0 #D9A52B;
+}
+
+.workspace .sidebar-link.active svg,
+.workspace .sidebar-link[aria-current="page"] svg {
+    color: #B94A2C !important;
+}
+
+/* Bottom environment panel */
+.workspace .sidebar-safety {
+    background: #4A302B !important;
+    border: 1px solid rgba(217, 165, 43, 0.55) !important;
+    border-radius: 8px;
+    color: #FFF4E5 !important;
+}
+
+.workspace .sidebar-safety * {
+    color: #FFF0D8;
+}
+
+.workspace .sidebar-build {
+    color: #F0D49A !important;
+    border-top: 1px solid rgba(245, 220, 160, 0.2);
+    padding-top: 12px;
+}
+
+
+/* PhantomGrid — refined walnut sidebar */
+.workspace .app-sidebar {
+    background: linear-gradient(
+        180deg,
+        #57342F 0%,
+        #4B302C 55%,
+        #402A27 100%
+    ) !important;
+
+    border-right: 3px solid #E0B43C !important;
+    box-shadow:
+        3px 0 0 rgba(224, 180, 60, 0.18),
+        6px 0 18px rgba(40, 25, 18, 0.16) !important;
+}
+
+/* More visible gold section separator */
+.workspace .sidebar-label {
+    color: #F1D58C !important;
+    border-bottom: 1px solid #B88D36 !important;
+    padding-bottom: 13px;
+}
+
+/* Individual navigation items */
+.workspace .sidebar-link {
+    background: rgba(255, 238, 210, 0.055) !important;
+    border: 1px solid rgba(224, 180, 60, 0.13) !important;
+    color: #F8EBDD !important;
+    border-radius: 7px;
+    margin-bottom: 4px;
+}
+
+.workspace .sidebar-link:hover {
+    background: rgba(224, 180, 60, 0.14) !important;
+    border-color: rgba(224, 180, 60, 0.55) !important;
+}
+
+.workspace .sidebar-link.active,
+.workspace .sidebar-link[aria-current="page"] {
+    background: #F5EBD2 !important;
+    color: #49302A !important;
+    border: 1px solid #E0B43C !important;
+    box-shadow:
+        inset 4px 0 0 #D69A22,
+        0 2px 8px rgba(25, 15, 10, 0.12) !important;
+}
+
+/* Bottom sample environment */
+.workspace .sidebar-safety {
+    background: #392824 !important;
+    border: 1px solid #C99B39 !important;
+    color: #FFF1D9 !important;
+}
+
+.workspace .sidebar-build {
+    color: #E9C875 !important;
+    border-top: 1px solid rgba(224, 180, 60, 0.45) !important;
+}
+
+
+/* Muted wine-red sidebar — not brown */
+.workspace .app-sidebar {
+    background: linear-gradient(
+        180deg,
+        #762B35 0%,
+        #702630 55%,
+        #67232D 100%
+    ) !important;
+    border-right: 3px solid #E5B83F !important;
+    box-shadow: 5px 0 16px rgba(45, 20, 24, 0.18) !important;
+}
+
+.workspace .sidebar-label {
+    color: #F5D995 !important;
+    border-bottom: 1px solid #D5A83D !important;
+}
+
+.workspace .sidebar-link {
+    background: rgba(255, 245, 230, 0.055) !important;
+    border: 1px solid rgba(229, 184, 63, 0.16) !important;
+    color: #FFF3E6 !important;
+    border-radius: 7px;
+}
+
+.workspace .sidebar-link:hover {
+    background: rgba(229, 184, 63, 0.15) !important;
+    border-color: #D5A83D !important;
+}
+
+.workspace .sidebar-link.active,
+.workspace .sidebar-link[aria-current="page"] {
+    background: #F5EBD2 !important;
+    color: #762B35 !important;
+    border: 1px solid #E5B83F !important;
+    box-shadow: inset 4px 0 0 #D69A22 !important;
+}
+
+.workspace .sidebar-safety {
+    background: #60232D !important;
+    border: 1px solid #D5A83D !important;
+    color: #FFF3E6 !important;
+}
+
+.workspace .sidebar-build {
+    color: #F1D18A !important;
+    border-top: 1px solid rgba(229, 184, 63, 0.5) !important;
+}
+
+
+/* Sidebar: same burgundy family as header, slightly deeper */
+.workspace .app-sidebar {
+    background: #741923 !important;
+    border-right: 2px solid #D6A936 !important;
+    box-shadow: 4px 0 14px rgba(35, 15, 15, 0.16) !important;
+}
+
+/* Subtle separation between navigation items */
+.workspace .sidebar-link {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #FFF4E8 !important;
+}
+
+.workspace .sidebar-link:hover {
+    background: rgba(255, 239, 210, 0.09) !important;
+    border-color: rgba(226, 185, 75, 0.4) !important;
+}
+
+.workspace .sidebar-link.active,
+.workspace .sidebar-link[aria-current="page"] {
+    background: #F5EBD2 !important;
+    color: #741923 !important;
+    border: 1px solid #E2B94B !important;
+    box-shadow: inset 4px 0 0 #D6A936 !important;
+}
+
+.workspace .sidebar-label {
+    color: #F3D99A !important;
+    border-bottom: 1px solid rgba(226, 185, 75, 0.55) !important;
+}
+
+.workspace .sidebar-safety {
+    background: rgba(55, 12, 18, 0.18) !important;
+    border: 1px solid rgba(226, 185, 75, 0.55) !important;
+}
+
+.workspace .sidebar-build {
+    border-top: 1px solid rgba(226, 185, 75, 0.5) !important;
+    color: #F3D99A !important;
 }

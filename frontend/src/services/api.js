@@ -45,6 +45,18 @@ async function request(path, options = {}, role, allowedRoles = assignedRoles, a
 }
 
 export const api = {
+        register: async (name, email, password) => {
+                if (!baseUrl) throw new Error('Backend URL is not configured.')
+                const response = await fetch(`${baseUrl}/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, password }),
+                })
+                const data = await response.json()
+                if (!response.ok) throw new Error(data.detail || 'Registration failed.')
+                return data
+        },
+
         login: async (email, password) => {
                 if (!baseUrl) throw new Error('Backend URL is not configured.')
                 const response = await fetch(`${baseUrl}/auth/login`, {
@@ -87,10 +99,9 @@ export const api = {
 	/** @param {AssignedRole} role @returns {Promise<{success: boolean, keys: DecoyKeyResponse[]}>} */
 	getDecoyKeys: (role) => request('/api/decoy/keys', {}, role, ['Admin'], 'read decoy keys'),
 	/** @param {AssignedRole} role @returns {Promise<{source: string, rooms: DecoyRoomTranscript[]}>} */
-	getDecoyRoomTranscripts: (role) => {
-		if (!['Admin', 'Analyst'].includes(role)) rejectRole(role, 'read decoy room transcripts')
-		return Promise.reject(new Error('Decoy room transcripts are not available from the backend.'))
-	},
+	getDecoyRoomTranscripts: (role) =>
+                request('/api/decoy/rooms', {}, role, ['Admin', 'Analyst'], 'read decoy room transcripts'),
+
 	createDecoyKey: (role, label) => request('/api/decoy/keys', { method: 'POST', body: JSON.stringify({ label }) }, role, ['Admin'], 'create a decoy key'),
 	deactivateDecoyKey: (role, id) => request(`/api/decoy/keys/${id}/deactivate`, { method: 'POST' }, role, ['Admin'], 'deactivate a decoy key'),
 	divertSession: (role, id) => request(`/api/decoy/divert/${id}`, { method: 'POST' }, role, ['Admin'], 'divert a session'),

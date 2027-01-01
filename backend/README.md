@@ -47,6 +47,16 @@ The `.env.example` file documents these settings. The application does not autom
 
 ## API Endpoints
 
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /auth/register | Create a pending-access account |
+| POST | /auth/login | Authenticate and issue a JWT |
+| GET | /auth/me | Return the authenticated account |
+
+Registration requires a name, valid email, and a password of at least 12 characters containing uppercase, lowercase, numeric, and special characters. New accounts are assigned the restricted `none` role; access is granted separately by an administrator.
+
 ### Health
 
 | Method | Endpoint | Description |

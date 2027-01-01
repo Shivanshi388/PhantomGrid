@@ -14,7 +14,7 @@ from app.services.request_detection_service import inspect_request
 from app.services.detection_service import record_security_event
 from app.schemas.threat import SecurityEventCreate, SecurityEventResponse, ThreatResponse
 from app.core.websocket_manager import broadcast_alert
-from app.core.database import Base, engine, SessionLocal
+from app.core.database import Base, engine, SessionLocal, ensure_user_name_column
 from app.models.ip_block import IPBlock
 from app.models.report import SecurityReport
 import app.models
@@ -33,6 +33,8 @@ from app.routers.auth import router as auth_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+
+    ensure_user_name_column()
 
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))

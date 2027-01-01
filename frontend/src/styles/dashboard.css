@@ -1656,3 +1656,911 @@ pre,
 	background-image: radial-gradient(150px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(198, 83, 40, 0.14), transparent 80%);
 	border-color: rgba(180, 136, 52, 0.24);
 }
+
+
+
+/* ==========================================================
+   PHANTOMGRID ? UNIFIED FOUR-COLOUR DESIGN SYSTEM
+   ========================================================== */
+
+:root {
+  color-scheme: light;
+
+  --pg-paper: #F7F3E9;
+  --pg-white: #FFFEFA;
+  --pg-red: #A51F2B;
+  --pg-red-dark: #791722;
+  --pg-mustard: #D6AA32;
+  --pg-orange: #D96B36;
+  --pg-charcoal: #292824;
+  --pg-muted: #655F55;
+  --pg-border: #D9CCB8;
+  --pg-surface: #EEE5D6;
+  --pg-dark-surface: #302B28;
+  --pg-dark-text: #FFF9EE;
+  --pg-shadow: 0 5px 20px rgba(64, 42, 28, .09);
+}
+
+html, body, #root {
+  background: var(--pg-paper);
+  color: var(--pg-charcoal);
+}
+
+body {
+  color: var(--pg-charcoal);
+}
+
+h1, h2, h3, h4, h5, h6,
+p, label, small, strong, span {
+  text-shadow: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--pg-charcoal);
+}
+
+p, label, small {
+  color: var(--pg-muted);
+}
+
+/* Main workspace and navigation */
+.page-content,
+.dashboard-content,
+.workspace,
+.main-content {
+  color: var(--pg-charcoal);
+}
+
+.sidebar, .side-nav, aside {
+  background: var(--pg-dark-surface);
+  color: var(--pg-dark-text);
+}
+
+.sidebar *, .side-nav * {
+  color: inherit;
+}
+
+.sidebar a.active, .side-nav a.active,
+.sidebar button.active, .side-nav button.active {
+  background: var(--pg-red);
+  color: white;
+  border-color: var(--pg-red);
+}
+
+/* Cards and panels */
+.dashboard-panel, .card, .panel,
+.stat-card, .metric-card, .content-card {
+  background: var(--pg-white);
+  color: var(--pg-charcoal);
+  border: 1px solid var(--pg-border);
+  box-shadow: var(--pg-shadow);
+}
+
+.dashboard-panel h1, .dashboard-panel h2,
+.dashboard-panel h3, .card h2, .card h3,
+.panel h2, .panel h3 {
+  color: var(--pg-charcoal);
+}
+
+.dashboard-panel p, .card p, .panel p {
+  color: var(--pg-muted);
+}
+
+/* Four-colour accents */
+.eyebrow, .section-label {
+  color: var(--pg-red);
+}
+
+.badge, .status-badge {
+  border-color: var(--pg-border);
+}
+
+.button-primary, button.button-primary,
+.btn-primary {
+  background: var(--pg-red);
+  border-color: var(--pg-red);
+  color: #FFFFFF;
+}
+
+.button-primary:hover, .btn-primary:hover {
+  background: var(--pg-red-dark);
+  color: #FFFFFF;
+}
+
+.button-secondary, .btn-secondary {
+  background: var(--pg-mustard);
+  border-color: var(--pg-mustard);
+  color: var(--pg-charcoal);
+}
+
+.button-danger, .status-danger {
+  background: var(--pg-red);
+  color: #FFFFFF;
+}
+
+.status-warning, .warning, .status-pending {
+  background: #F4E5B9;
+  color: #60430A;
+  border-color: var(--pg-mustard);
+}
+
+.status-success {
+  background: #E5EBDD;
+  color: #294B2D;
+}
+
+/* Inputs */
+input, textarea, select {
+  background: var(--pg-white);
+  color: var(--pg-charcoal);
+  border-color: var(--pg-border);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #777064;
+  opacity: 1;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--pg-red);
+  outline-color: var(--pg-red);
+}
+
+/* Tables */
+table {
+  color: var(--pg-charcoal);
+  border-color: var(--pg-border);
+}
+
+th {
+  background: var(--pg-surface);
+  color: var(--pg-charcoal);
+}
+
+td {
+  color: var(--pg-charcoal);
+  border-color: var(--pg-border);
+}
+
+/* Navigation and segmented controls */
+.segmented-control {
+  background: var(--pg-surface);
+  border-color: var(--pg-border);
+}
+
+.segmented-control button {
+  color: var(--pg-charcoal);
+}
+
+.segmented-control button.selected {
+  background: var(--pg-red);
+  color: white;
+}
+
+/* Modals */
+.modal, .confirm-modal, .dialog {
+  background: var(--pg-white);
+  color: var(--pg-charcoal);
+  border: 1px solid var(--pg-border);
+}
+
+.modal h2, .confirm-modal h2, .dialog h2 {
+  color: var(--pg-charcoal);
+}
+
+/* Statistics and chart surfaces */
+.chart-container, .chart-panel, .graph-panel {
+  background: var(--pg-dark-surface);
+  color: var(--pg-dark-text);
+  border-color: #655044;
+}
+
+.chart-container h2, .chart-container h3,
+.chart-panel h2, .chart-panel h3,
+.graph-panel h2, .graph-panel h3 {
+  color: var(--pg-dark-text);
+}
+
+.chart-container p, .chart-panel p,
+.graph-panel p {
+  color: #E8DCCB;
+}
+
+/* SVG chart and graph readability */
+svg text {
+  fill: currentColor;
+}
+
+.chart-container svg text,
+.chart-panel svg text,
+.graph-panel svg text {
+  fill: var(--pg-dark-text);
+}
+
+/* Clue graph: visible canvas, nodes and connections */
+.clue-graph, .clue-graph-container,
+.graph-container, .network-graph {
+  background: #FFF9EE !important;
+  color: #29231F !important;
+  border: 1px solid #E3C98B;
+  border-radius: 12px;
+}
+
+.clue-graph svg, .clue-graph-container svg,
+.graph-container svg, .network-graph svg {
+  background: transparent;
+}
+
+.clue-graph svg line,
+.clue-graph svg path,
+.clue-graph-container svg line,
+.clue-graph-container svg path,
+.graph-container svg line,
+.graph-container svg path {
+  stroke: var(--pg-mustard);
+}
+
+.clue-graph svg circle,
+.clue-graph-container svg circle,
+.graph-container svg circle {
+  stroke: var(--pg-orange);
+  stroke-width: 2px;
+}
+
+.clue-graph svg text,
+.clue-graph-container svg text,
+.graph-container svg text {
+  fill: #29231F !important;
+}
+
+/* Room and activity states */
+.room-select {
+  color: var(--pg-charcoal);
+  background: var(--pg-white);
+  border-color: var(--pg-border);
+}
+
+.room-select.selected {
+  background: #F5E4D8;
+  border-color: var(--pg-red);
+}
+
+.room-state {
+  color: var(--pg-red);
+}
+
+/* Accessibility and responsive safety */
+a {
+  color: var(--pg-red);
+}
+
+a:hover {
+  color: var(--pg-red-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pg-orange);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-panel, .card, .panel {
+    max-width: 100%;
+  }
+}
+
+
+
+/* ============================================================
+   PHANTOM GRID ? FOUR COLOUR SURFACE & CONTRAST SYSTEM
+   Final global correction
+   ============================================================ */
+
+:root {
+  --pg-paper: #F7F3E9;
+  --pg-white: #FFFEFA;
+  --pg-red: #A51F2B;
+  --pg-red-dark: #791722;
+  --pg-mustard: #D6AA32;
+  --pg-orange: #D96B36;
+  --pg-ink: #292824;
+  --pg-muted: #51483F;
+  --pg-border: #D9C7A8;
+  --pg-soft-red: #F2DDDA;
+  --pg-soft-yellow: #F5EBCB;
+  --pg-soft-orange: #F5E0D2;
+}
+
+/* Overall surfaces */
+html, body, #root,
+.page-content,
+.dashboard-content,
+.main-content,
+.workspace {
+  background-color: var(--pg-paper) !important;
+  color: var(--pg-ink) !important;
+}
+
+/* Remove grey and charcoal card backgrounds */
+.dashboard-panel,
+.card,
+.panel,
+.stat-card,
+.metric-card,
+.content-card,
+.settings-card,
+.settings-panel,
+.audit-panel,
+.chart-container,
+.chart-panel {
+  background-color: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border: 1px solid var(--pg-border) !important;
+}
+
+/* Give important cards distinct palette surfaces */
+.stat-card:nth-child(4n + 1),
+.metric-card:nth-child(4n + 1) {
+  background: var(--pg-soft-red) !important;
+}
+
+.stat-card:nth-child(4n + 2),
+.metric-card:nth-child(4n + 2) {
+  background: var(--pg-soft-yellow) !important;
+}
+
+.stat-card:nth-child(4n + 3),
+.metric-card:nth-child(4n + 3) {
+  background: var(--pg-soft-orange) !important;
+}
+
+/* Text must remain readable on light surfaces */
+.page-content h1,
+.page-content h2,
+.page-content h3,
+.page-content h4,
+.dashboard-panel h1,
+.dashboard-panel h2,
+.dashboard-panel h3,
+.card h1,
+.card h2,
+.card h3 {
+  color: var(--pg-ink) !important;
+  opacity: 1 !important;
+}
+
+.page-content p,
+.page-content small,
+.page-content label,
+.dashboard-panel p,
+.dashboard-panel small,
+.dashboard-panel label {
+  color: var(--pg-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Small labels, captions and metadata */
+.eyebrow,
+.section-label,
+.panel-title .eyebrow,
+.page-heading .eyebrow {
+  color: var(--pg-red) !important;
+  opacity: 1 !important;
+}
+
+.room-metadata *,
+.room-select *,
+.transcript *,
+.empty-inline,
+.caption,
+.helper-text,
+.form-hint {
+  color: var(--pg-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Navigation retains dark identity, without grey */
+.sidebar,
+.side-nav {
+  background: var(--pg-red-dark) !important;
+  color: var(--pg-white) !important;
+}
+
+.sidebar a,
+.sidebar button,
+.side-nav a,
+.side-nav button {
+  color: var(--pg-white) !important;
+}
+
+.sidebar a.active,
+.sidebar button.active,
+.side-nav a.active,
+.side-nav button.active {
+  background: var(--pg-mustard) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-orange) !important;
+}
+
+/* Header */
+header,
+.topbar,
+.app-header {
+  background: var(--pg-red-dark) !important;
+  color: var(--pg-white) !important;
+}
+
+header *,
+.topbar *,
+.app-header * {
+  color: var(--pg-white) !important;
+}
+
+/* Buttons */
+button,
+.button {
+  opacity: 1 !important;
+}
+
+.button-primary,
+.btn-primary,
+button.button-primary {
+  background: var(--pg-red) !important;
+  border-color: var(--pg-red) !important;
+  color: white !important;
+}
+
+.button-secondary,
+.btn-secondary {
+  background: var(--pg-mustard) !important;
+  border-color: var(--pg-mustard) !important;
+  color: var(--pg-ink) !important;
+}
+
+.button-danger,
+.btn-danger {
+  background: var(--pg-red-dark) !important;
+  color: white !important;
+}
+
+/* Form fields and dropdowns */
+input, textarea, select,
+[role="combobox"],
+option {
+  background-color: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #65594C !important;
+  opacity: 1 !important;
+}
+
+/* Tables and data rows */
+table,
+thead,
+tbody,
+tr,
+td {
+  color: var(--pg-ink);
+}
+
+th {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+td {
+  background: var(--pg-white);
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+/* Replace grey alternating rows */
+tbody tr:nth-child(even) td {
+  background: var(--pg-soft-orange) !important;
+}
+
+/* Status and information surfaces */
+.status-card,
+.status-row,
+.info-row,
+.metadata-row,
+.system-status-row {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+.status-card *,
+.status-row *,
+.info-row *,
+.metadata-row *,
+.system-status-row * {
+  color: var(--pg-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Statistics and severity sections */
+.severity-breakdown,
+.severity-panel,
+.statistics-panel {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+.severity-breakdown *,
+.severity-panel *,
+.statistics-panel * {
+  color: var(--pg-ink);
+}
+
+/* Clue graph */
+.graph-panel,
+.graph-container,
+.clue-graph-container,
+.network-graph {
+  background: var(--pg-soft-yellow) !important;
+  color: var(--pg-ink) !important;
+}
+
+.graph-panel svg text,
+.graph-container svg text,
+.clue-graph-container svg text,
+.network-graph svg text {
+  fill: var(--pg-ink) !important;
+}
+
+/* Graph connections */
+.graph-panel svg line,
+.graph-panel svg path,
+.graph-container svg line,
+.graph-container svg path {
+  stroke: var(--pg-red) !important;
+}
+
+/* Decoy room cards */
+.room-select {
+  background: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+.room-select.selected {
+  background: var(--pg-soft-red) !important;
+  border-color: var(--pg-red) !important;
+}
+
+/* Modal and alert surfaces */
+.modal,
+.confirm-modal,
+.dialog,
+.alert,
+.notice {
+  background: var(--pg-white) !important;
+  color: var(--pg-ink) !important;
+  border-color: var(--pg-border) !important;
+}
+
+.modal *,
+.confirm-modal *,
+.dialog *,
+.alert *,
+.notice * {
+  color: var(--pg-ink);
+}
+
+/* Footer and environment information */
+footer,
+.app-footer {
+  background: var(--pg-red-dark) !important;
+  color: var(--pg-white) !important;
+}
+
+/* No faded text on disabled-looking content */
+.page-content .muted,
+.page-content .subtle,
+.page-content .secondary-text {
+  color: var(--pg-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--pg-orange) !important;
+  outline-offset: 3px;
+}
+
+
+
+/* =====================================================
+   PHANTOM GRID ? AUDIT LOG WARM SURFACES
+   ===================================================== */
+
+.workspace .audit-panel .activity-list {
+    background: transparent !important;
+    border: 1px solid #D9C7A8 !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+}
+
+.workspace .audit-panel .activity-list li {
+    background: #F5EBCB !important;
+    color: #292824 !important;
+    border-bottom: 1px solid #D9C7A8 !important;
+    opacity: 1 !important;
+}
+
+.workspace .audit-panel .activity-list li:nth-child(even) {
+    background: #F5E0D2 !important;
+}
+
+.workspace .audit-panel .activity-list li:nth-child(4n+3) {
+    background: #F2DDDA !important;
+}
+
+.workspace .audit-panel .activity-content strong {
+    color: #78232A !important;
+    opacity: 1 !important;
+    font-weight: 700 !important;
+}
+
+.workspace .audit-panel .activity-content span {
+    color: #51483F !important;
+    opacity: 1 !important;
+}
+
+.workspace .audit-panel .activity-list time {
+    color: #60430A !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+
+.workspace .audit-panel .activity-marker {
+    background: #B87925 !important;
+    border-color: #B87925 !important;
+}
+
+.workspace .audit-foot {
+    color: #51483F !important;
+    border-top-color: #D9C7A8 !important;
+    opacity: 1 !important;
+}
+
+.workspace .audit-foot svg {
+    color: #A51F2B !important;
+}
+
+.workspace .api-drawer {
+    background: #F5EBCB !important;
+    border: 1px solid #D9C7A8 !important;
+    color: #292824 !important;
+    backdrop-filter: none !important;
+}
+
+.workspace .api-drawer summary {
+    background: #F2DDDA !important;
+    color: #78232A !important;
+    font-weight: 700 !important;
+}
+
+.workspace .api-drawer summary::marker {
+    color: #A51F2B !important;
+}
+
+.workspace .api-drawer-content {
+    background: #FFFEFA !important;
+    border-top-color: #D9C7A8 !important;
+}
+
+.workspace .api-drawer-content p {
+    color: #51483F !important;
+    opacity: 1 !important;
+}
+
+
+
+/* PHANTOM GRID ? STATISTICS FINAL COLOUR FIX */
+
+/* Severity legend: varied warm surfaces */
+.workspace .severity-legend-item {
+    background: #F5EBCB !important;
+    color: #292824 !important;
+    border: 1px solid #D9C7A8 !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+}
+
+.workspace .severity-legend-item:nth-child(2) {
+    background: #F2DDDA !important;
+}
+
+.workspace .severity-legend-item:nth-child(3) {
+    background: #F5E0D2 !important;
+}
+
+.workspace .severity-legend-item:nth-child(4) {
+    background: #FFFEFA !important;
+}
+
+.workspace .severity-legend-item span,
+.workspace .severity-legend-item strong,
+.workspace .severity-legend-item small {
+    color: #292824 !important;
+    opacity: 1 !important;
+}
+
+/* Severity colours remain meaningful */
+.workspace .severity-legend-item .severity-swatch {
+    border-color: #A51F2B !important;
+}
+
+/* Collection status pills */
+.workspace .collection-pills .source-pill {
+    background: #F5EBCB !important;
+    color: #60430A !important;
+    border: 1px solid #D6AA32 !important;
+    opacity: 1 !important;
+}
+
+.workspace .collection-pills .source-pill:nth-child(2) {
+    background: #F2DDDA !important;
+    color: #78232A !important;
+    border-color: #D9A6A1 !important;
+}
+
+/* Collection information strip */
+.workspace .data-source-note {
+    background: #F5E0D2 !important;
+    color: #51483F !important;
+    border: 1px solid #E2BCA6 !important;
+    border-radius: 6px !important;
+    opacity: 1 !important;
+}
+
+/* Historical activity and report footer */
+.workspace .stats-trend-heading,
+.workspace .chart-foot,
+.workspace .stats-source {
+    color: #51483F !important;
+    opacity: 1 !important;
+}
+
+.workspace .stats-source {
+    background: #F5EBCB !important;
+    border: 1px solid #D9C7A8 !important;
+    border-radius: 5px !important;
+}
+
+.workspace .stats-trend-heading span,
+.workspace .chart-foot span,
+.workspace .stats-source span {
+    color: #51483F !important;
+    opacity: 1 !important;
+}
+
+/* API details drawer */
+.workspace .api-drawer {
+    background: #FFFEFA !important;
+    color: #292824 !important;
+    border: 1px solid #D9C7A8 !important;
+    box-shadow: none !important;
+}
+
+.workspace .api-drawer summary {
+    background: #F2DDDA !important;
+    color: #78232A !important;
+    border-bottom: 1px solid #D9C7A8 !important;
+}
+
+.workspace .api-drawer-content {
+    background: #FFFEFA !important;
+}
+
+.workspace .api-drawer-content p,
+.workspace .api-drawer-content code {
+    color: #51483F !important;
+    opacity: 1 !important;
+}
+
+/* No faded text inside Statistics panels */
+.workspace .stats-lower .dashboard-panel,
+.workspace .stats-lower .dashboard-panel * {
+    opacity: 1;
+}
+
+.workspace .stats-lower .panel-title h2 {
+    color: #292824 !important;
+}
+
+
+
+/* PHANTOM GRID: FINAL CLUE GRAPH CANVAS FIX */
+
+.workspace .graph-panel .graph-canvas {
+    background-color: #FFF9EE !important;
+    background-image:
+        linear-gradient(rgba(194, 151, 78, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(194, 151, 78, 0.10) 1px, transparent 1px) !important;
+    background-size: 32px 32px !important;
+    border: 1px solid #E7D7B5 !important;
+    border-radius: 10px !important;
+    color: #292824 !important;
+    box-shadow: inset 0 0 30px rgba(194, 151, 78, 0.06) !important;
+}
+
+.workspace .graph-panel .graph-canvas svg {
+    background: transparent !important;
+}
+
+.workspace .graph-panel .graph-canvas svg text {
+    fill: #292824 !important;
+    stroke: none !important;
+    font-weight: 600 !important;
+}
+
+.workspace .graph-panel .graph-canvas svg .graph-edge {
+    stroke: #B68A32 !important;
+    stroke-width: 2.5px !important;
+    stroke-dasharray: 7 6 !important;
+    opacity: 0.85 !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-session circle {
+    fill: #F3D98D !important;
+    stroke: #B68A32 !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-signal circle {
+    fill: #F4C6B8 !important;
+    stroke: #A52232 !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-canary circle {
+    fill: #F6D2B8 !important;
+    stroke: #C65328 !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-record circle {
+    fill: #CFE2D2 !important;
+    stroke: #447854 !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-region circle {
+    fill: #F1E7D2 !important;
+    stroke: #77604B !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-node.muted {
+    opacity: 0.28 !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-node.chosen circle {
+    stroke-width: 3.5px !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-caption {
+    background: #F5EBCB !important;
+    color: #514333 !important;
+    border-top: 1px solid #E3D2AD !important;
+}
+
+.workspace .graph-panel .graph-canvas .graph-caption span {
+    color: #514333 !important;
+}
+
+/* Records: high-contrast event names */
+.workspace .records-panel .data-table td strong {
+    color: #741923 !important;
+    font-weight: 750;
+    font-size: 12px;
+    letter-spacing: 0.15px;
+}
+
+.workspace .records-panel .record-kind {
+    color: #76521b !important;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}

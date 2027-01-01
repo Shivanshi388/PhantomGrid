@@ -47,7 +47,12 @@ def update_session_activity(
     session_id: int,
     db: Session = Depends(get_db),
 ):
-    item = record_session_activity(db, session_id)
+    item = record_session_activity(
+        db,
+        session_id,
+        "DASHBOARD_ACTIVITY_UPDATE",
+        f"/api/dashboard/sessions/{session_id}/activity",
+    )
 
     if not item:
         raise HTTPException(status_code=404, detail="Session not found")

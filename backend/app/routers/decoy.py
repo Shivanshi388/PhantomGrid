@@ -139,13 +139,49 @@ def track_fake_site_activity(
             detail="Invalid fake-site session"
         )
 
-    updated = record_session_activity(db, attacker_session.id)
+    updated = record_session_activity(
+        db,
+        attacker_session.id,
+        data.event_type,
+        request.url.path,
+    )
 
     return {
         "success": True,
         "event_type": data.event_type,
         "activity_count": updated.activity_count,
         "last_activity": updated.last_activity,
+    }
+
+
+@router.get("/rooms")
+def get_decoy_rooms(
+    db: Session = Depends(get_db),
+    user=Depends(require_roles("Admin", "Analyst")),
+):
+    rooms = db.query(AttackerSession).order_by(
+        AttackerSession.last_activity.desc()
+    ).limit(100).all()
+
+    return {
+        "success": True,
+        "source": "BACKEND",
+        "rooms": [
+            {
+                "id": room.id,
+                "source": room.source_ip,
+                "state": room.status,
+                "count": room.activity_count,
+                "started_at": room.started_at,
+                "last_activity": room.last_activity,
+                "transcript": (
+                    room.session_data.get("activity_events", [])
+                    if isinstance(room.session_data, dict)
+                    else []
+                ),
+            }
+            for room in rooms
+        ],
     }
 
 

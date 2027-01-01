@@ -10,13 +10,21 @@ PhantomGrid provides REST APIs and WebSocket communication through its FastAPI b
 
 ## 2. Authentication
 
-Administrative endpoints use the `require_admin` dependency.
+### POST `/auth/register`
 
-Configure the administrative API key through the `ADMIN_API_KEY` environment variable.
+Creates an account using `name`, `email`, and `password`. Email addresses are normalized to lowercase and must be unique. Passwords must be at least 12 characters and include an uppercase letter, lowercase letter, number, and special character. Registration does not accept a role; new accounts receive the restricted `none` role and remain pending access assignment.
 
-Send the key using the authentication header expected by the backend security implementation.
+Successful registration returns the account's `id`, `name`, `email`, and `role` without password data. Duplicate email addresses return `409 Conflict`; invalid input returns `422 Unprocessable Entity`.
 
-The following endpoint groups contain administrative operations:
+### POST `/auth/login`
+
+Accepts `email` and `password`. A successful response contains a bearer JWT and account information including the backend-assigned role. Invalid credentials return `401 Unauthorized`.
+
+### GET `/auth/me`
+
+Returns the current authenticated account. Send the JWT as `Authorization: Bearer <token>`.
+
+The backend enforces role permissions for protected API operations. Registration and login do not grant administrative access. The following endpoint groups contain role-restricted operations:
 
 - Detection
 - Blocking

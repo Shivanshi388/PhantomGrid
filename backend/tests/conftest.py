@@ -12,7 +12,7 @@ Path("database").mkdir(parents=True, exist_ok=True)
 import app.models
 from app.core.auth import create_access_token, hash_password
 from app.core.config import settings
-from app.core.database import Base, engine, SessionLocal
+from app.core.database import Base, engine, SessionLocal, ensure_user_name_column
 from app.models.report import SecurityReport
 from app.models.user import User
 
@@ -20,6 +20,7 @@ from app.models.user import User
 @pytest.fixture(scope="session", autouse=True)
 def initialize_test_database():
     Base.metadata.create_all(bind=engine)
+    ensure_user_name_column()
     yield
 
 

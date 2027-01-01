@@ -3,10 +3,11 @@
 from sqlalchemy.orm import Session
 
 from app.core.auth import hash_password
-from app.core.database import Base, engine, SessionLocal
+from app.core.database import Base, engine, SessionLocal, ensure_user_name_column
 from app.models import User
 
 Base.metadata.create_all(bind=engine)
+ensure_user_name_column()
 
 db: Session = SessionLocal()
 

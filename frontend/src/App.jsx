@@ -82,17 +82,18 @@ export default function App() {
                                 const user = await api.getMe()
                                 if (!active) return
 
-                                if (user && ROLE_NAMES.includes(user.role)) {
+                                if (user && (ROLE_NAMES.includes(user.role) || user.role === 'none')) {
                                         setSaved((current) => ({
                                                 ...current,
                                                 session: {
+                                                        name: user.name,
                                                         email: user.email,
                                                         role: user.role,
-                                                        roleAssigned: true,
+                                                        roleAssigned: user.role !== 'none',
                                                         signedIn: true,
                                                         signedInAt: new Date().toISOString(),
                                                 },
-                                                activeView: ROLE_HOME[user.role],
+                                                activeView: ROLE_HOME[user.role] || '/pending-access',
                                         }))
                                 } else {
                                         api.logout()
@@ -198,15 +199,15 @@ export default function App() {
         const user = await api.login(email.trim(), password)
         const role = user?.role
 
-        if (!ROLE_NAMES.includes(role)) {
+        if (!ROLE_NAMES.includes(role) && role !== 'none') {
                 api.logout()
                 throw new Error('Your account does not have a valid assigned role. Contact an administrator.')
         }
 
         const signedInAt = new Date().toISOString()
         update({
-                session: { email: user.email, role, roleAssigned: true, signedIn: true, signedInAt },
-                activeView: ROLE_HOME[role],
+                session: { name: user.name, email: user.email, role, roleAssigned: role !== 'none', signedIn: true, signedInAt },
+                activeView: ROLE_HOME[role] || '/pending-access',
         })
         recordAudit(`Signed in as ${role}`)
         return role
@@ -240,6 +241,7 @@ const rejectedSignIn = () => recordAudit('Rejected sign-in attempt')
 			<SpatialRouteShell>
 				<Routes>
 					<Route path="/signin" element={!session ? <SignInGateway onSignIn={signIn} onRejectedAttempt={rejectedSignIn} /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : <Navigate to={ROLE_HOME[session.role] || '/overview'} replace />} />
+					<Route path="/register" element={!session ? <RegistrationGateway /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : <Navigate to={ROLE_HOME[session.role] || '/overview'} replace />} />
 					<Route path="/pending-access" element={session?.role === 'none' ? <PendingAccess session={session} onSwitchAccount={switchAccount} onSignOut={signOut} /> : session ? <Navigate to={ROLE_HOME[session.role] || '/overview'} replace /> : <PublicOverview />} />
 					<Route path="*" element={!session ? <PublicOverview /> : session.role === 'none' ? <Navigate to="/pending-access" replace /> : (
 						<Workspace
@@ -365,14 +367,15 @@ function PublicOverview() {
 				<nav aria-label="Main navigation">
 					<a href="#overview">Overview</a><a href="#safety">Safety loop</a><a href="#console">Console</a><a href="#statistics">Statistics</a>
 				</nav>
-				<Link className="nav-signin" to="/signin">Sign in <ArrowRight size={13} /></Link>
+				<Link className="nav-signin" to="/signin">Sign in</Link>
+				<Link className="button button-primary nav-register" to="/register">Get Started <ArrowRight size={13} /></Link>
 			</header>
 			<section className="hero-section">
 				<div className="hero-copy-column">
 					<div className="hero-kicker"><span className="live-dot" /> AUTONOMOUS DECOY DEFENCE</div>
 					<h1>Trap the signal.<br />Protect the core</h1>
 					<p className="hero-copy">Suspicious messages and bot probes are quietly moved into a safe copy, stalled for clues, tagged, and frozen in one click.</p>
-					<Link className="button button-primary hero-cta" to="/signin"><span className="desktop-cta">Enter the console</span><span className="mobile-cta">Launch Phantom Grid</span><ArrowRight size={16} /></Link>
+					<Link className="button button-primary hero-cta" to="/register">Get Started <ArrowRight size={16} /></Link>
 					<div className="hero-footnote"><span><Radar size={14} /> SIX-STAGE SAFETY LOOP</span><span><Shield size={14} /> SAMPLE DATA ONLY</span></div>
 				</div>
 				<div className="hero-system" aria-label="PhantomGrid containment overview">
@@ -407,7 +410,7 @@ function PublicOverview() {
 			<section className="public-bottom" id="console">
 				<div><span className="eyebrow">COMMAND CONSOLE</span><h2>One isolated loop.<br />A clear review trail.</h2></div>
 				<p>Explore a client-side demonstration of decoy rooms, clue records and operational controls. Sample activity never represents real detections.</p>
-				<Link className="text-link" to="/signin">Enter the demo gateway <ArrowRight size={15} /></Link>
+				<Link className="text-link" to="/register">Get started <ArrowRight size={15} /></Link>
 			</section>
 			<div className="public-stat-anchor" id="statistics"><span>STATISTICS</span><span>Clear snapshots of signals, sessions, and linked clues.</span></div>
 		</main>
@@ -415,7 +418,8 @@ function PublicOverview() {
 }
 
 function SignInGateway({ onSignIn, onRejectedAttempt }) {
-        const [email, setEmail] = useState('')
+        const location = useLocation()
+        const [email, setEmail] = useState(() => location.state?.registeredEmail || '')
         const [password, setPassword] = useState('')
         const [showPassword, setShowPassword] = useState(false)
         const [error, setError] = useState('')
@@ -434,7 +438,7 @@ function SignInGateway({ onSignIn, onRejectedAttempt }) {
                 setError('')
                 try {
                         const role = await onSignIn({ email: email.trim(), password })
-                        navigate(ROLE_HOME[role], { replace: true })
+                        navigate(role === 'none' ? '/pending-access' : ROLE_HOME[role], { replace: true })
                 } catch (err) {
                         setError(err?.message || 'Sign-in failed. Check your credentials and try again.')
                         onRejectedAttempt()
@@ -463,8 +467,73 @@ function SignInGateway({ onSignIn, onRejectedAttempt }) {
                                 <label className="field-label" htmlFor="password">Password</label>
                                 <div className="password-field"><input id="password" autoComplete="current-password" type={showPassword ? 'text' : 'password'} minLength={6} placeholder="Your password" value={password} onChange={(event) => setPassword(event.target.value)} /><button type="button" className="inline-action" onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
                                 <p className="role-description">Your account's assigned access level will be loaded securely after sign-in.</p>
+                                {location.state?.registrationComplete && <p className="form-success" role="status">Account created. Sign in to continue to pending access.</p>}
                                 {error && <p className="form-error" role="alert">{error}</p>}
                                 <button className="button button-primary signin-submit" type="submit" disabled={loading}>{loading ? 'Signing in...' : 'Sign in'} <ArrowRight size={15} /></button>
+                                <p className="auth-switch">New to PhantomGrid? <Link to="/register">Create an account</Link></p>
+                        </form>
+                </main>
+        )
+}
+
+function RegistrationGateway() {
+        const [name, setName] = useState('')
+        const [email, setEmail] = useState('')
+        const [password, setPassword] = useState('')
+        const [confirmPassword, setConfirmPassword] = useState('')
+        const [error, setError] = useState('')
+        const [loading, setLoading] = useState(false)
+        const navigate = useNavigate()
+
+        const submit = async (event) => {
+                event.preventDefault()
+                if (password !== confirmPassword) {
+                        setError('Passwords do not match.')
+                        return
+                }
+
+                setLoading(true)
+                setError('')
+                try {
+                        await api.register(name.trim(), email.trim(), password)
+                        navigate('/signin', {
+                                replace: true,
+                                state: { registrationComplete: true, registeredEmail: email.trim() },
+                        })
+                } catch (err) {
+                        setError(err?.message || 'Registration failed. Check your details and try again.')
+                } finally {
+                        setLoading(false)
+                }
+        }
+
+        return (
+                <main className="signin-page">
+                        <div className="signin-story">
+                                <Link className="wordmark" to="/"><span className="brand-mark"><Waves size={15} /></span> PHANTOM GRID</Link>
+                                <div className="signin-story-copy">
+                                        <div className="hero-kicker"><span className="live-dot" /> REQUEST ACCESS</div>
+                                        <h1>Get started with PhantomGrid</h1>
+                                        <p>Create an account to request access. An administrator assigns your role before you can enter the workspace.</p>
+                                        <div className="gateway-note"><LockKeyhole size={15} /><span>New accounts remain unassigned and read-only until approved.</span></div>
+                                </div>
+                                <span className="signin-index">PHANTOM GRID / ACCESS PORTAL / REGISTER</span>
+                        </div>
+                        <form className="signin-card" onSubmit={submit}>
+                                <span className="eyebrow">REGISTER</span>
+                                <h2>Create your account</h2>
+                                <label className="field-label" htmlFor="register-name">Name</label>
+                                <input id="register-name" autoComplete="name" type="text" maxLength={120} required value={name} onChange={(event) => setName(event.target.value)} />
+                                <label className="field-label" htmlFor="register-email">Email</label>
+                                <input id="register-email" autoComplete="email" type="email" placeholder="you@company.com" required value={email} onChange={(event) => setEmail(event.target.value)} />
+                                <label className="field-label" htmlFor="register-password">Password</label>
+                                <input id="register-password" autoComplete="new-password" type="password" minLength={12} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} />
+                                <p className="role-description">Use at least 12 characters with uppercase, lowercase, a number, and a special character.</p>
+                                <label className="field-label" htmlFor="register-confirm-password">Confirm password</label>
+                                <input id="register-confirm-password" autoComplete="new-password" type="password" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+                                {error && <p className="form-error" role="alert">{error}</p>}
+                                <button className="button button-primary signin-submit" type="submit" disabled={loading}>{loading ? 'Creating account...' : 'Create account'} <ArrowRight size={15} /></button>
+                                <p className="auth-switch">Already have an account? <Link to="/signin">Sign in</Link></p>
                         </form>
                 </main>
         )

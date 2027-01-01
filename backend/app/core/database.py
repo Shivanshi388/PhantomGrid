@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
@@ -27,6 +27,15 @@ SessionLocal = sessionmaker(
 
 class Base(DeclarativeBase):
     pass
+
+
+def ensure_user_name_column():
+    columns = {column["name"] for column in inspect(engine).get_columns("users")}
+    if "name" not in columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE users ADD COLUMN name VARCHAR(255) NOT NULL DEFAULT ''")
+            )
 
 
 def get_db():
