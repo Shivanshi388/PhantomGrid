@@ -1,13 +1,10 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
 
 from app.core.config import settings
 from main import app
 
 
 client = TestClient(app, client=("127.0.0.1", 8010))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
-
-
 def test_sensitive_path_creates_security_event():
     response = client.get("/.env")
 
@@ -68,3 +65,4 @@ def test_normal_query_is_not_flagged():
     from app.services.request_detection_service import inspect_request
 
     assert inspect_request("/search", "q=summer+dresses") is None
+

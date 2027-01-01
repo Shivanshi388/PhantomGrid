@@ -1,11 +1,8 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
 from app.core.config import settings
 from main import app
 
 client = TestClient(app, client=("127.0.0.1", 8000))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
-
-
 def test_fake_admin_dashboard():
     response = client.get("/api/decoy/admin")
     assert response.status_code == 200
@@ -138,4 +135,5 @@ def test_fake_site_activity_uses_session_cookie():
         json={"event_type": "UNKNOWN_EVENT"}
     )
     assert invalid_event.status_code == 422
+
 

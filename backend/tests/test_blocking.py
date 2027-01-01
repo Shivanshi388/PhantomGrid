@@ -1,11 +1,11 @@
+﻿from app.core.database import SessionLocal
+from app.core.auth import create_access_token
+from app.models.user import User
 from fastapi.testclient import TestClient
 from app.core.config import settings
 from main import app
 
 client = TestClient(app, client=("127.0.0.1", 8000))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
-
-
 def test_manual_ip_block():
     response = client.post(
         "/api/blocking/block",
@@ -96,7 +96,18 @@ def test_ip_block_enforcement_and_admin_unblock(monkeypatch):
         app,
         client=(blocked_ip, 8000)
     )
-    remote_client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(
+            User.email == "phantomgrid-test-admin@example.com"
+        ).first()
+        token = create_access_token(user)
+    finally:
+        db.close()
+    
+    remote_client.headers.update({
+        "Authorization": f"Bearer {token}"
+    })
 
     denied = remote_client.get("/api/dashboard/stats")
     assert denied.status_code == 403
@@ -114,3 +125,5 @@ def test_ip_block_enforcement_and_admin_unblock(monkeypatch):
 
     allowed = remote_client.get("/api/dashboard/stats")
     assert allowed.status_code == 200
+
+

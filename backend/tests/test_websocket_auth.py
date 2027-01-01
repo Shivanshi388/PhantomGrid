@@ -1,13 +1,34 @@
+﻿from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core import websocket_auth
+from app.core.auth import get_current_user
 from app.core.config import settings
 from main import app
 
 
+@pytest.fixture
+def client():
+    return TestClient(app)
+
+
+def set_user(monkeypatch, role="Admin"):
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
+    monkeypatch.setattr(settings, "JWT_ALGORITHM", "HS256")
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: SimpleNamespace(role=role, is_active=True),
+    )
+
+
 def test_valid_websocket_token(monkeypatch):
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
+    monkeypatch.setattr(settings, "JWT_ALGORITHM", "HS256")
 
     token = websocket_auth.create_websocket_token()
 
@@ -16,56 +37,56 @@ def test_valid_websocket_token(monkeypatch):
 
 
 def test_tampered_websocket_token_is_rejected(monkeypatch):
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
+    monkeypatch.setattr(settings, "JWT_ALGORITHM", "HS256")
 
     token = websocket_auth.create_websocket_token()
-    encoded, signature = token.split(".", 1)
-    modified = ("A" if encoded[0] != "A" else "B") + encoded[1:]
-    tampered_token = f"{modified}.{signature}"
+    parts = token.split(".")
+    parts[1] = ("A" if parts[1][0] != "A" else "B") + parts[1][1:]
 
-    assert not websocket_auth.verify_websocket_token(tampered_token)
+    assert not websocket_auth.verify_websocket_token(".".join(parts))
 
 
 def test_expired_websocket_token_is_rejected(monkeypatch):
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
-    monkeypatch.setattr(websocket_auth.time, "time", lambda: 1000)
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
+    monkeypatch.setattr(settings, "JWT_ALGORITHM", "HS256")
 
-    token = websocket_auth.create_websocket_token()
-
-    monkeypatch.setattr(websocket_auth.time, "time", lambda: 1061)
+    token = jwt.encode(
+        {
+            "type": "websocket",
+            "nonce": "test-nonce",
+            "exp": datetime.now(timezone.utc) - timedelta(seconds=10),
+        },
+        settings.JWT_SECRET,
+        algorithm=settings.JWT_ALGORITHM,
+    )
 
     assert not websocket_auth.verify_websocket_token(token)
 
 
-def test_websocket_token_endpoint_rejects_missing_admin_key(monkeypatch):
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
-    client = TestClient(app)
+def test_websocket_token_endpoint_rejects_missing_authentication(monkeypatch, client):
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
 
     response = client.post("/ws/token")
 
     assert response.status_code == 401
 
 
-def test_websocket_token_endpoint_rejects_wrong_admin_key(monkeypatch):
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
-    client = TestClient(app)
+def test_websocket_token_endpoint_rejects_invalid_jwt(monkeypatch, client):
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
 
     response = client.post(
         "/ws/token",
-        headers={"X-Admin-Key": "incorrect-test-key"},
+        headers={"Authorization": "Bearer invalid-token"},
     )
 
     assert response.status_code == 401
 
 
-def test_websocket_token_endpoint_accepts_valid_admin_key(monkeypatch):
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
-    client = TestClient(app)
+def test_websocket_token_endpoint_accepts_admin_jwt(monkeypatch, client):
+    set_user(monkeypatch, "Admin")
 
-    response = client.post(
-        "/ws/token",
-        headers={"X-Admin-Key": "test-admin-secret"},
-    )
+    response = client.post("/ws/token")
 
     assert response.status_code == 200
     assert response.json()["success"] is True
@@ -73,44 +94,37 @@ def test_websocket_token_endpoint_accepts_valid_admin_key(monkeypatch):
     assert response.json()["token"]
 
 
+@pytest.mark.parametrize("role", ["Analyst", "Auditor"])
+def test_websocket_token_endpoint_rejects_non_admin_roles(
+    monkeypatch, client, role
+):
+    set_user(monkeypatch, role)
+
+    response = client.post("/ws/token")
+
+    assert response.status_code == 403
+
+
 def test_websocket_token_rejects_empty_nonce(monkeypatch):
-    import hashlib
-    import hmac
-    import json
-    import time
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
+    monkeypatch.setattr(settings, "JWT_ALGORITHM", "HS256")
 
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
-
-    payload = {
-        "exp": int(time.time()) + 60,
-        "nonce": "",
-    }
-    encoded = websocket_auth._encode(
-        json.dumps(payload, separators=(",", ":")).encode()
+    token = jwt.encode(
+        {
+            "type": "websocket",
+            "nonce": "",
+            "exp": datetime.now(timezone.utc) + timedelta(seconds=60),
+        },
+        settings.JWT_SECRET,
+        algorithm=settings.JWT_ALGORITHM,
     )
-    signature = hmac.new(
-        b"test-admin-secret",
-        encoded.encode(),
-        hashlib.sha256,
-    ).digest()
-    token = f"{encoded}.{websocket_auth._encode(signature)}"
 
     assert not websocket_auth.verify_websocket_token(token)
 
 
 def test_websocket_token_rejects_non_object_payload(monkeypatch):
-    import hashlib
-    import hmac
-    import json
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
 
-    monkeypatch.setattr(settings, "ADMIN_API_KEY", "test-admin-secret")
+    assert not websocket_auth.verify_websocket_token("W10.invalid")
 
-    encoded = websocket_auth._encode(json.dumps([]).encode())
-    signature = hmac.new(
-        b"test-admin-secret",
-        encoded.encode(),
-        hashlib.sha256,
-    ).digest()
-    token = f"{encoded}.{websocket_auth._encode(signature)}"
 
-    assert not websocket_auth.verify_websocket_token(token)

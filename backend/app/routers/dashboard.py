@@ -2,14 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_admin
+from app.core.auth import require_roles
 from app.deception.session_tracker import list_sessions, record_session_activity
 from app.services.dashboard_service import get_dashboard_stats
 
-router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 
-@router.get("/stats")
+@router.get("/stats", dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))])
 def dashboard_stats(db: Session = Depends(get_db)):
     return {
         "success": True,
@@ -17,7 +17,7 @@ def dashboard_stats(db: Session = Depends(get_db)):
     }
 
 
-@router.get("/sessions")
+@router.get("/sessions", dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))])
 def dashboard_sessions(
     status: str | None = Query(default=None, pattern="(?i)^(ACTIVE|DIVERTED)$"),
     limit: int = Query(default=100, ge=1, le=200),
@@ -42,7 +42,7 @@ def dashboard_sessions(
     }
 
 
-@router.post("/sessions/{session_id}/activity")
+@router.post("/sessions/{session_id}/activity", dependencies=[Depends(require_roles("Admin", "Analyst"))])
 def update_session_activity(
     session_id: int,
     db: Session = Depends(get_db),

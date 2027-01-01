@@ -1,13 +1,10 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
 from app.core.config import settings
 
 from main import app
 
 
 client = TestClient(app, client=("127.0.0.1", 8000))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
-
-
 def test_divert_attacker_session():
     created = client.post(
         "/api/decoy/keys",
@@ -21,7 +18,7 @@ def test_divert_attacker_session():
     )
     session_id = access.json()["session_id"]
 
-    response = client.get(f"/api/decoy/divert/{session_id}")
+    response = client.post(f"/api/decoy/divert/{session_id}")
 
     assert response.status_code == 200
     data = response.json()
@@ -32,7 +29,7 @@ def test_divert_attacker_session():
 
 
 def test_divert_invalid_session():
-    response = client.get("/api/decoy/divert/999999")
+    response = client.post("/api/decoy/divert/999999")
 
     assert response.status_code == 404
 
@@ -63,3 +60,6 @@ def test_diverted_session_has_diverted_status():
         item["id"] == session_id
         for item in active.json()["sessions"]
     )
+
+
+

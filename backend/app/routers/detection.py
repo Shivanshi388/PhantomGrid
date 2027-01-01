@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Query
+﻿from fastapi import APIRouter, Depends, Query
 from app.core.websocket_manager import broadcast_alert
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_admin
+from app.core.auth import require_roles
 from app.schemas.threat import (
     SecurityEventCreate,
     SecurityEventResponse,
@@ -18,7 +18,7 @@ from app.services.detection_service import (
 router = APIRouter(prefix="/api/detection", tags=["Threat Detection"])
 
 
-@router.post("/events", dependencies=[Depends(require_admin)])
+@router.post("/events", dependencies=[Depends(require_roles("Admin"))])
 async def create_event(data: SecurityEventCreate, db: Session = Depends(get_db)):
     event, threat = record_security_event(db, data)
 
@@ -37,19 +37,20 @@ async def create_event(data: SecurityEventCreate, db: Session = Depends(get_db))
     }
 
 
-@router.get("/events", response_model=list[SecurityEventResponse])
+@router.get("/events", response_model=list[SecurityEventResponse], dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))])
 def list_events(
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
-    admin: bool = Depends(require_admin),
+
 ):
     return get_security_events(db, limit)
 
 
-@router.get("/threats", response_model=list[ThreatResponse])
+@router.get("/threats", response_model=list[ThreatResponse], dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))])
 def list_threats(
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
-    admin: bool = Depends(require_admin),
+
 ):
     return get_detected_threats(db, limit)
+

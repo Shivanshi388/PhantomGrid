@@ -1,10 +1,8 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
 from app.core.config import settings
 from main import app
 
 client = TestClient(app, client=("127.0.0.1", 8000))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
-
 def test_health():
     response = client.get("/health")
     assert response.status_code == 200
@@ -166,3 +164,4 @@ def test_old_event_outside_window_is_not_counted():
         assert submit_suspicious_event(source_ip).status_code == 200
 
     assert repeated_threats_for(source_ip) == []
+

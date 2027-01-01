@@ -1,3 +1,4 @@
+import { api } from './services/api.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Fingerprint, LockKeyhole, Radar, Shield, ShieldAlert, Waves } from 'lucide-react'
@@ -59,8 +60,8 @@ function loadSavedState() {
 			} : {}),
 		} : null
 		return {
-			session,
-			activeView: saved.activeView || '/overview',
+                        session: null,
+                        activeView: saved.activeView || '/overview',
 			simulation: { ...EMPTY_SIMULATION, ...(saved.simulation || {}) },
 			preferences: { ...DEFAULT_PREFERENCES, ...(saved.preferences || {}) },
 			auditEntries,
@@ -72,6 +73,50 @@ function loadSavedState() {
 
 export default function App() {
 	const [saved, setSaved] = useState(loadSavedState)
+
+        useEffect(() => {
+                let active = true
+
+                const verifySession = async () => {
+                        try {
+                                const user = await api.getMe()
+                                if (!active) return
+
+                                if (user && ROLE_NAMES.includes(user.role)) {
+                                        setSaved((current) => ({
+                                                ...current,
+                                                session: {
+                                                        email: user.email,
+                                                        role: user.role,
+                                                        roleAssigned: true,
+                                                        signedIn: true,
+                                                        signedInAt: new Date().toISOString(),
+                                                },
+                                                activeView: ROLE_HOME[user.role],
+                                        }))
+                                } else {
+                                        api.logout()
+                                        setSaved((current) => ({
+                                                ...current,
+                                                session: null,
+                                                activeView: '/overview',
+                                        }))
+                                }
+                        } catch {
+                                if (!active) return
+                                api.logout()
+                                setSaved((current) => ({
+                                        ...current,
+                                        session: null,
+                                        activeView: '/overview',
+                                }))
+                        }
+                }
+
+                verifySession()
+                return () => { active = false }
+        }, [])
+
 	const [notice, setNotice] = useState(null)
 	const systemReducedMotion = useReducedMotionPreference()
 	const reducedMotion = systemReducedMotion || saved.preferences.reduceMotion
@@ -149,27 +194,37 @@ export default function App() {
 		}
 	}, [reducedMotion])
 
-	const signIn = ({ email, role: requestedRole }) => {
-		const role = ROLE_NAMES.includes(requestedRole) ? requestedRole : 'none'
-		const signedInAt = new Date().toISOString()
-		const accessRequest = role === 'none' ? {
-			accessRequestId: `PG-ACCESS-${Date.now().toString(36).toUpperCase()}`,
-			requestedAt: signedInAt,
-			requestState: 'PENDING',
-		} : {}
-		if (requestedRole !== 'none' && role === 'none') recordAudit('Rejected sign-in with an unrecognized access level')
-				update({ session: { email: String(email || '').trim(), role, roleAssigned: role !== 'none', signedIn: true, signedInAt, ...accessRequest }, activeView: role === 'none' ? '/pending-access' : ROLE_HOME[role] })
-		recordAudit(role === 'none' ? `Unassigned access request ${accessRequest.accessRequestId}` : `Signed in as ${role}`)
-	}
-	const signOut = () => {
-		recordAudit('Signed out')
-		update({ session: null, activeView: '/overview' })
-	}
-	const switchAccount = () => {
-		recordAudit('Switched account')
-		update({ session: null, activeView: '/signin' })
-	}
-	const rejectedSignIn = () => recordAudit('Rejected sign-in attempt')
+	const signIn = async ({ email, password }) => {
+        const user = await api.login(email.trim(), password)
+        const role = user?.role
+
+        if (!ROLE_NAMES.includes(role)) {
+                api.logout()
+                throw new Error('Your account does not have a valid assigned role. Contact an administrator.')
+        }
+
+        const signedInAt = new Date().toISOString()
+        update({
+                session: { email: user.email, role, roleAssigned: true, signedIn: true, signedInAt },
+                activeView: ROLE_HOME[role],
+        })
+        recordAudit(`Signed in as ${role}`)
+        return role
+}
+
+const signOut = () => {
+        api.logout()
+        recordAudit('Signed out')
+        update({ session: null, activeView: '/overview' })
+}
+
+const switchAccount = () => {
+        api.logout()
+        recordAudit('Switched account')
+        update({ session: null, activeView: '/signin' })
+}
+
+const rejectedSignIn = () => recordAudit('Rejected sign-in attempt')
 	const setToast = useCallback((nextNotice) => {
 		if (nextNotice === null || saved.preferences.actionToasts) setNotice(nextNotice)
 	}, [saved.preferences.actionToasts])
@@ -360,48 +415,59 @@ function PublicOverview() {
 }
 
 function SignInGateway({ onSignIn, onRejectedAttempt }) {
-	const [role, setRole] = useState('none')
-	const [email, setEmail] = useState('')
-	const [password, setPassword] = useState('')
-	const [showPassword, setShowPassword] = useState(false)
-	const [error, setError] = useState('')
-	const navigate = useNavigate()
-	const submit = (event) => {
-		event.preventDefault()
-		if (!email.trim() || !email.includes('@') || password.length < 6) {
-			setError('Enter a work email and a password with at least 6 characters.')
-			onRejectedAttempt()
-			return
-		}
-		onSignIn({ email: email.trim(), role })
-		navigate(role === 'none' ? '/pending-access' : ROLE_HOME[role])
-	}
-	return (
-		<main className="signin-page">
-			<div className="signin-story">
-				<Link className="wordmark" to="/"><span className="brand-mark"><Waves size={15} /></span> PHANTOM GRID</Link>
-				<div className="signin-story-copy">
-					<div className="hero-kicker"><span className="live-dot" /> CLIENT-SIDE DEMO · SECURE SIGN IN</div>
-					<h1>Sign in to the grid</h1>
-					<p>One console, three access levels. Choose the role you need, then sign in to the loop, the decoys and the records.</p>
-					<div className="gateway-note"><LockKeyhole size={15} /><span>Demo gateway: any email and a password of 6+ characters. Every session runs on sample data.</span></div>
-				</div>
-				<span className="signin-index">PHANTOM GRID / ACCESS PORTAL / 04.12</span>
-			</div>
-			<form className="signin-card" onSubmit={submit}>
-				<span className="eyebrow">SIGN IN</span>
-				<h2>Welcome back</h2>
-				<label className="field-label" htmlFor="email">Work email</label>
-				<input id="email" autoComplete="email" type="email" placeholder="you@company.com" value={email} onChange={(event) => setEmail(event.target.value)} />
-				<label className="field-label" htmlFor="password">Password</label>
-				<div className="password-field"><input id="password" autoComplete="current-password" type={showPassword ? 'text' : 'password'} minLength={6} placeholder="At least 6 characters" value={password} onChange={(event) => setPassword(event.target.value)} /><button type="button" className="inline-action" onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
-				<p className="role-description">{ROLE_COPY[role]}</p>
-				{error && <p className="form-error" role="alert">{error}</p>}
-				<button className="button button-primary signin-submit" type="submit">{role === 'none' ? 'Continue unassigned' : `Sign in as ${role}`} <ArrowRight size={15} /></button>
-				<div className="quick-access" role="group" aria-label="Select access level">{ROLE_NAMES.map((item) => <button type="button" key={item} className={role === item ? 'selected' : ''} aria-pressed={role === item} onClick={() => { setRole(item); setError('') }}><strong>{item}</strong><span>{item === 'Admin' ? 'Live loop control' : item === 'Analyst' ? 'Watch decoys (view-only)' : 'Statistics'}</span></button>)}</div>
-			</form>
-		</main>
-	)
+        const [email, setEmail] = useState('')
+        const [password, setPassword] = useState('')
+        const [showPassword, setShowPassword] = useState(false)
+        const [error, setError] = useState('')
+        const [loading, setLoading] = useState(false)
+        const navigate = useNavigate()
+
+        const submit = async (event) => {
+                event.preventDefault()
+                if (!email.trim() || !email.includes('@') || password.length < 6) {
+                        setError('Enter a work email and a password with at least 6 characters.')
+                        onRejectedAttempt()
+                        return
+                }
+
+                setLoading(true)
+                setError('')
+                try {
+                        const role = await onSignIn({ email: email.trim(), password })
+                        navigate(ROLE_HOME[role], { replace: true })
+                } catch (err) {
+                        setError(err?.message || 'Sign-in failed. Check your credentials and try again.')
+                        onRejectedAttempt()
+                } finally {
+                        setLoading(false)
+                }
+        }
+
+        return (
+                <main className="signin-page">
+                        <div className="signin-story">
+                                <Link className="wordmark" to="/"><span className="brand-mark"><Waves size={15} /></span> PHANTOM GRID</Link>
+                                <div className="signin-story-copy">
+                                        <div className="hero-kicker"><span className="live-dot" /> SECURE SIGN IN</div>
+                                        <h1>Sign in to the grid</h1>
+                                        <p>One console, three access levels. Your assigned access level determines which areas you can use.</p>
+                                        <div className="gateway-note"><LockKeyhole size={15} /><span>Sign in with your registered account. Your access level is assigned by the administrator.</span></div>
+                                </div>
+                                <span className="signin-index">PHANTOM GRID / ACCESS PORTAL / 04.12</span>
+                        </div>
+                        <form className="signin-card" onSubmit={submit}>
+                                <span className="eyebrow">SIGN IN</span>
+                                <h2>Welcome back</h2>
+                                <label className="field-label" htmlFor="email">Work email</label>
+                                <input id="email" autoComplete="email" type="email" placeholder="you@company.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+                                <label className="field-label" htmlFor="password">Password</label>
+                                <div className="password-field"><input id="password" autoComplete="current-password" type={showPassword ? 'text' : 'password'} minLength={6} placeholder="Your password" value={password} onChange={(event) => setPassword(event.target.value)} /><button type="button" className="inline-action" onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div>
+                                <p className="role-description">Your account's assigned access level will be loaded securely after sign-in.</p>
+                                {error && <p className="form-error" role="alert">{error}</p>}
+                                <button className="button button-primary signin-submit" type="submit" disabled={loading}>{loading ? 'Signing in...' : 'Sign in'} <ArrowRight size={15} /></button>
+                        </form>
+                </main>
+        )
 }
 
 function PendingAccess({ session, onSwitchAccount, onSignOut }) {

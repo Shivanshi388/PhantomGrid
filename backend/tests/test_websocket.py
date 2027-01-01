@@ -1,13 +1,23 @@
-import pytest
+﻿import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-from app.core.config import settings
+from types import SimpleNamespace
 
+from app.core.auth import get_current_user
+from app.core.config import settings
 from main import app
 
 
 client = TestClient(app, client=("127.0.0.1", 8000))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
+@pytest.fixture(autouse=True)
+def configure_test_auth(monkeypatch):
+    monkeypatch.setattr(settings, "JWT_SECRET", "test-jwt-secret-for-phantomgrid-testing-2027")
+    monkeypatch.setattr(settings, "JWT_ALGORITHM", "HS256")
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: SimpleNamespace(role="Admin", is_active=True),
+    )
 
 
 def get_websocket_token():
@@ -18,6 +28,7 @@ def get_websocket_token():
 
 def test_websocket_receives_threat_alert():
     token = get_websocket_token()
+
     with client.websocket_connect(
         "/ws/alerts",
         subprotocols=["phantomgrid", f"pg-auth.{token}"],
@@ -51,6 +62,7 @@ def test_websocket_receives_decoy_alert():
     token = created.json()["key"]["token"]
 
     websocket_token = get_websocket_token()
+
     with client.websocket_connect(
         "/ws/alerts",
         subprotocols=["phantomgrid", f"pg-auth.{websocket_token}"],
@@ -68,10 +80,10 @@ def test_websocket_receives_decoy_alert():
         assert alert["data"]["detected"] is True
 
 
-
 def test_websocket_rejects_missing_authentication():
     with pytest.raises(WebSocketDisconnect) as exc:
         with client.websocket_connect("/ws/alerts"):
             pass
 
     assert exc.value.code == 1008
+

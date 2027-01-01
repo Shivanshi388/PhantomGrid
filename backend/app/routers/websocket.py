@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, HTTPException, status
+﻿from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect, HTTPException, status
 
-from app.core.security import require_admin
+from app.core.auth import require_roles
 from app.core.websocket_auth import (
     TOKEN_LIFETIME,
     create_websocket_token,
@@ -12,7 +12,9 @@ router = APIRouter(tags=["Live Alerts"])
 
 
 @router.post("/ws/token")
-def issue_websocket_token(admin: bool = Depends(require_admin)):
+def issue_websocket_token(
+    admin=Depends(require_roles("Admin")),
+):
     token = create_websocket_token()
 
     if not token:

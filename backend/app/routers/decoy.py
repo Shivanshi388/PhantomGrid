@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+﻿from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from typing import Literal
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_admin
+from app.core.auth import require_roles
 from app.core.config import settings
 from app.models.session import Session as AttackerSession
 from app.deception.session_tracker import record_session_activity
@@ -33,12 +33,12 @@ class FakeSiteActivity(BaseModel):
 
 
 @router.post("/keys")
-def generate_key(data: DecoyKeyCreate, db: Session = Depends(get_db), admin: bool = Depends(require_admin)):
+def generate_key(data: DecoyKeyCreate, db: Session = Depends(get_db), admin: bool = Depends(require_roles("Admin"))):
     return {"success": True, "key": create_decoy_key(db, data.label)}
 
 
 @router.get("/keys")
-def get_keys(db: Session = Depends(get_db), admin: bool = Depends(require_admin)):
+def get_keys(db: Session = Depends(get_db), admin: bool = Depends(require_roles("Admin"))):
     keys = list_decoy_keys(db)
     return {
         "success": True,
@@ -59,7 +59,7 @@ def get_keys(db: Session = Depends(get_db), admin: bool = Depends(require_admin)
 def deactivate_key(
     key_id: int,
     db: Session = Depends(get_db),
-    admin: bool = Depends(require_admin),
+    admin: bool = Depends(require_roles("Admin")),
 ):
     key = deactivate_decoy_key(db, key_id)
 
@@ -93,7 +93,7 @@ async def detect_access(
         value=session_token,
         max_age=3600,
         httponly=True,
-        secure=not settings.DEBUG,
+        secure=settings.COOKIE_SECURE,
         samesite="strict",
         path="/api/decoy/activity",
     )
@@ -150,12 +150,12 @@ def track_fake_site_activity(
 
 
 @router.get("/admin")
-def fake_admin_dashboard(admin: bool = Depends(require_admin)):
+def fake_admin_dashboard(admin: bool = Depends(require_roles("Admin"))):
     return get_fake_admin_dashboard()
 
 
-@router.get("/divert/{session_id}")
-async def divert_attacker(session_id: int, db: Session = Depends(get_db), admin: bool = Depends(require_admin)):
+@router.post("/divert/{session_id}")
+async def divert_attacker(session_id: int, db: Session = Depends(get_db), admin: bool = Depends(require_roles("Admin"))):
     from app.services.diversion_service import divert_session
 
     result = divert_session(db, session_id)
@@ -173,3 +173,5 @@ async def divert_attacker(session_id: int, db: Session = Depends(get_db), admin:
         "message": "Session diverted to simulated decoy environment",
         **result,
     }
+
+

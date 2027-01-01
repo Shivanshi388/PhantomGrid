@@ -3,11 +3,11 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_admin
+from app.core.auth import require_roles
 from app.utils.validators import normalize_ip_address
 from app.services.blocking_service import block_ip, unblock_ip, list_blocked_ips
 
-router = APIRouter(prefix="/api/blocking", tags=["IP Blocking"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/blocking", tags=["IP Blocking"], dependencies=[Depends(require_roles("Admin"))])
 
 
 class IPBlockRequest(BaseModel):

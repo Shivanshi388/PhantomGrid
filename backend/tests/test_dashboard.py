@@ -1,11 +1,8 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
 from app.core.config import settings
 from main import app
 
 client = TestClient(app, client=("127.0.0.1", 8000))
-client.headers.update({"X-Admin-Key": settings.ADMIN_API_KEY})
-
-
 def test_dashboard_statistics():
     response = client.get("/api/dashboard/stats")
     assert response.status_code == 200
@@ -66,4 +63,5 @@ def test_unknown_session_activity():
 def test_invalid_session_status():
     response = client.get("/api/dashboard/sessions?status=RANDOM")
     assert response.status_code == 422
+
 

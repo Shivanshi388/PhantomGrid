@@ -1,9 +1,10 @@
-import logging
+﻿import logging
 import ipaddress
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -26,6 +27,7 @@ from app.routers.dashboard import router as dashboard_router
 from app.routers.blocking import router as blocking_router
 from app.routers.reports import router as reports_router
 from app.routers.websocket import router as websocket_router
+from app.routers.auth import router as auth_router
 
 
 @asynccontextmanager
@@ -47,6 +49,19 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="AI-powered cybersecurity deception and threat intelligence platform.",
     lifespan=lifespan
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origin.strip()
+        for origin in settings.CORS_ORIGINS.split(",")
+        if origin.strip()
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -169,6 +184,7 @@ app.include_router(dashboard_router)
 app.include_router(blocking_router)
 app.include_router(reports_router)
 app.include_router(websocket_router)
+app.include_router(auth_router)
 
 
 @app.get("/")
@@ -205,3 +221,5 @@ app.mount(
     StaticFiles(directory=str(FAKE_SITE_DIR), html=True),
     name="decoy-site",
 )
+
+

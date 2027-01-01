@@ -33,3 +33,24 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local backups and patch artifacts
+*.bak
+*.bak2
+*.before-*
+*.zip
+patch-backups/
+
+# Local inspection files
+*_inspection.txt
+*_review.txt
+startup_review.txt
+auth_flow_manual.py
+
+*.bak-*
+
+# Production configuration backups
+*.pre-production-backup
+
+# Local environment-generated dependency lock
+backend/requirements-lock.txt

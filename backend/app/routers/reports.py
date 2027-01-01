@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.auth import require_roles
 from app.schemas.report import ReportRequest, ReportResponse
 from app.schemas.statistics import ReportStatistics
 from app.services.report_service import (
@@ -19,7 +20,8 @@ router = APIRouter(prefix="/reports", tags=["AI Security Reports"])
 @router.post(
     "/generate",
     response_model=ReportResponse,
-    summary="Generate and save an AI-powered security report"
+    summary="Generate and save an AI-powered security report",
+    dependencies=[Depends(require_roles("Admin", "Analyst"))]
 )
 async def generate_security_report(
     request: ReportRequest,
@@ -39,7 +41,8 @@ async def generate_security_report(
 @router.get(
     "",
     response_model=list[ReportResponse],
-    summary="Retrieve filtered and paginated security reports"
+    summary="Retrieve filtered and paginated security reports",
+    dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))]
 )
 def list_security_reports(
     threat_level: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"] | None = None,
@@ -58,7 +61,8 @@ def list_security_reports(
 @router.get(
     "/statistics",
     response_model=ReportStatistics,
-    summary="Retrieve security report dashboard statistics"
+    summary="Retrieve security report dashboard statistics",
+    dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))]
 )
 def report_statistics(db: Session = Depends(get_db)):
     return get_report_statistics(db)
@@ -67,7 +71,8 @@ def report_statistics(db: Session = Depends(get_db)):
 @router.get(
     "/{report_id}",
     response_model=ReportResponse,
-    summary="Retrieve a security report by ID"
+    summary="Retrieve a security report by ID",
+    dependencies=[Depends(require_roles("Admin", "Analyst", "Auditor"))]
 )
 def retrieve_security_report(
     report_id: int,
