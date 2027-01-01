@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import ipaddress
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,6 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.core.config import settings
+from app.core.auth import hash_password
+from app.models.user import User
 from app.services.request_detection_service import inspect_request
 from app.services.detection_service import record_security_event
 from app.schemas.threat import SecurityEventCreate, SecurityEventResponse, ThreatResponse
@@ -40,6 +42,62 @@ async def lifespan(app: FastAPI):
         connection.execute(text("SELECT 1"))
 
     print("PhantomGrid database initialized successfully.")
+
+    # Automatically bootstrap the first Admin from environment variables.
+    if bool(settings.ADMIN_EMAIL) != bool(settings.ADMIN_PASSWORD):
+        raise RuntimeError(
+            "Both ADMIN_EMAIL and ADMIN_PASSWORD must be configured together."
+        )
+
+    if settings.ADMIN_EMAIL and settings.ADMIN_PASSWORD:
+        admin_email = settings.ADMIN_EMAIL.strip().lower()
+        admin_password = settings.ADMIN_PASSWORD.get_secret_value()
+
+        if len(admin_password) < 12:
+            raise RuntimeError("ADMIN_PASSWORD must contain at least 12 characters.")
+
+        db = SessionLocal()
+        try:
+            existing_admin = db.query(User).filter(
+                User.role == "Admin"
+            ).first()
+
+            if existing_admin:
+                logger.info(
+                    "Admin account already exists: %s. No account changed.",
+                    existing_admin.email,
+                )
+            else:
+                existing_user = db.query(User).filter(
+                    User.email == admin_email
+                ).first()
+
+                if existing_user:
+                    raise RuntimeError(
+                        "ADMIN_EMAIL belongs to an existing non-admin account. "
+                        "Choose another email."
+                    )
+
+                admin = User(
+                    name="Administrator",
+                    email=admin_email,
+                    password_hash=hash_password(admin_password),
+                    role="Admin",
+                    is_active=True,
+                )
+                db.add(admin)
+                db.commit()
+                logger.info("Initial Admin account created: %s", admin_email)
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+    else:
+        logger.warning(
+            "ADMIN_EMAIL and ADMIN_PASSWORD are not configured; "
+            "automatic Admin creation skipped."
+        )
 
     yield
 
