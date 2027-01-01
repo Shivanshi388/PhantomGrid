@@ -58,36 +58,45 @@ async def lifespan(app: FastAPI):
 
         db = SessionLocal()
         try:
-            existing_admin = db.query(User).filter(
-                User.role == "Admin"
+            existing_user = db.query(User).filter(
+                User.email == admin_email
             ).first()
 
-            if existing_admin:
-                logger.info(
-                    "Admin account already exists: %s. No account changed.",
-                    existing_admin.email,
-                )
+            if existing_user:
+                if existing_user.role != "Admin":
+                    existing_user.role = "Admin"
+                    existing_user.is_active = True
+                    db.commit()
+                    logger.info(
+                        "Existing account promoted to Admin: %s",
+                        admin_email,
+                    )
+                else:
+                    logger.info(
+                        "Admin account already exists: %s. No account changed.",
+                        admin_email,
+                    )
             else:
-                existing_user = db.query(User).filter(
-                    User.email == admin_email
+                existing_admin = db.query(User).filter(
+                    User.role == "Admin"
                 ).first()
 
-                if existing_user:
-                    raise RuntimeError(
-                        "ADMIN_EMAIL belongs to an existing non-admin account. "
-                        "Choose another email."
+                if existing_admin:
+                    logger.info(
+                        "Another Admin already exists: %s. No account created.",
+                        existing_admin.email,
                     )
-
-                admin = User(
-                    name="Administrator",
-                    email=admin_email,
-                    password_hash=hash_password(admin_password),
-                    role="Admin",
-                    is_active=True,
-                )
-                db.add(admin)
-                db.commit()
-                logger.info("Initial Admin account created: %s", admin_email)
+                else:
+                    admin = User(
+                        name="Administrator",
+                        email=admin_email,
+                        password_hash=hash_password(admin_password),
+                        role="Admin",
+                        is_active=True,
+                    )
+                    db.add(admin)
+                    db.commit()
+                    logger.info("Initial Admin account created: %s", admin_email)
         except Exception:
             db.rollback()
             raise
